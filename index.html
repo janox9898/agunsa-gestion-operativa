@@ -1,0 +1,2012 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestión Operativa AGUNSA</title>
+<script defer src="vendor/jszip.min.js"></script>
+<script defer src="vendor/pptxgen.min.js"></script>
+<script defer src="comparativa-periodos.js"></script>
+<script defer src="informes-ppt.js"></script>
+<script defer src="vendor/sax.js"></script>
+<script defer src="leer-excel.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.0.0/dist/jspdf.umd.min.js"></script>
+<style>
+:root{font:16px system-ui,sans-serif;color:#242938;background:#f4f5f8;--red:#bc1637;--line:#e0e4ec}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:218px minmax(0,1fr)}
+aside{background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+.brand{color:var(--red);font-size:30px;font-style:italic;font-weight:850;margin:0 8px 18px}
+nav{display:grid;gap:4px}nav button{text-align:left;border:0}nav button[aria-current]{background:#fce8ee;color:var(--red);font-weight:700}
+main{min-width:0;padding:22px}h1,h2,p{margin:0 0 10px}h2{font-size:20px}
+section,.card,details.detail{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.flex{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.card{flex:1 1 145px}
+.card b{display:block;color:var(--red);font-size:25px}
+label{display:grid;gap:4px;font-size:14px;font-weight:650}
+button,input,select,summary{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px;max-width:100%}
+button,summary{cursor:pointer}button:disabled{opacity:.55;cursor:default}.primary{background:var(--red);color:#fff}
+#source{display:inline-block;background:#fff0d3;padding:6px 10px;border-radius:20px;margin-bottom:14px}
+.picker{position:relative}.choices{position:absolute;top:100%;left:0;z-index:8;background:#fff;border:1px solid var(--line);border-radius:8px;width:min(340px,84vw);max-height:310px;overflow:auto;padding:8px}
+.choices label,#managementChoices label{display:flex;align-items:center;gap:6px;padding:4px}
+.scroll{overflow:auto;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f4f5f8;position:sticky;top:0}
+.summary th,.summary tbody tr:last-child td{background:var(--red);color:#fff;font-weight:700}
+.matrix-context{background:#dff1f9;border-radius:6px;padding:7px 10px}
+.matrix th,.matrix td{text-align:right;border-right:1px solid var(--line);font-variant-numeric:tabular-nums}
+.matrix th{z-index:2}.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;text-align:left;font-weight:650}
+.matrix th:first-child{z-index:3}.matrix td:first-child{background:#fff;z-index:1}
+.matrix tr:not(:last-child) td:last-child{background:#e8f4ef;font-weight:700}
+.operator-ranking th,.operator-ranking td{text-align:right;font-variant-numeric:tabular-nums}
+.plot{height:340px;margin-bottom:12px}.chartPanel h2{font-size:26px;font-weight:800;line-height:1.25}
+details.detail>summary{font-weight:700}details.detail[open]>summary{margin-bottom:14px}
+#topOperatorFilters{margin-bottom:10px}
+[role=status]{margin-top:8px}
+@media(max-width:780px){body{display:block}nav{display:flex;overflow:auto}nav button{white-space:nowrap}main{padding:12px}.plot{height:300px}}
+
+:root{--red:#b5121b;--line:#dce2e7;color:#202f3b;background:#f3f5f6;font-family:"Inter","Segoe UI",sans-serif}
+body{grid-template-columns:225px minmax(0,1fr);align-items:start}
+aside{height:100vh;position:sticky;top:0;overflow:auto;padding:26px 15px;background:#192b39;color:#eef3f6;border:0}
+.brand{font-size:33px;letter-spacing:-2px;color:white;border-bottom:1px solid #42515b;padding-bottom:22px}
+.brand:before{content:"";display:inline-block;width:7px;height:22px;margin-right:9px;background:#ff4561;transform:skew(-12deg)}
+nav{gap:3px}nav button{background:transparent;color:#dee6eb;padding:11px 13px;font-size:14px}
+nav button:hover{background:#293e4d}nav button[aria-current]{background:#fff;color:#921832;box-shadow:inset 4px 0 #c91c40}
+main{width:100%;max-width:1650px;margin:auto;padding:28px clamp(16px,3vw,52px)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 22px}
+header p{color:#56646e;font-size:14px;margin-bottom:3px}h1{margin:0;font-size:clamp(30px,3.4vw,48px);letter-spacing:-.045em;line-height:1.14}
+#source{margin:0;background:#fff6dd;color:#724d16;border:1px solid #eadab1;font-size:13px;font-weight:600}
+section,.card,details.detail,.tool{border-radius:12px;background:white}
+.tool{border:1px solid var(--line);margin-bottom:8px}
+.tool>summary,details.detail>summary{padding:12px 16px;border:0;background:transparent;font-weight:650}
+.tool[open]>summary{border-bottom:1px solid var(--line);border-radius:0}
+#imports>.flex,#filters{padding:16px;margin:0;border:0}#importStatus:not(:empty){padding:0 16px 12px}
+#view{margin-top:20px}#view section{padding:20px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin-bottom:16px}
+.card{margin:0;padding:15px;color:#52616a;font-size:14px}.card b{color:#223744;line-height:1.3;font-size:32px;font-variant-numeric:tabular-nums}
+.card:first-child{background:#233b4b;color:#e6eef2;border-color:#233b4b}.card:first-child b{color:white}
+h2,.chartPanel h2{font-size:20px;letter-spacing:-.025em;margin-bottom:14px}
+button,select,input,summary{font-size:14px}button:not(:disabled):hover,summary:hover{filter:brightness(.96)}
+:focus-visible{outline:3px solid #1873a6;outline-offset:2px}
+th,td{font-size:14px;padding:10px 12px}th{background:var(--red);color:#fff}tbody tr:nth-child(even){background:#f7f9fa}
+.scroll{border:1px solid var(--line);border-radius:8px}.matrix-context{background:#edf3f6;color:#334e60}
+#view .scroll table thead th{background:#b5121b;color:#fff}
+@media(max-width:780px){aside{position:static;height:auto;padding:12px}.brand{font-size:23px;border:0;margin:0 0 8px;padding:0}.brand:before{height:16px}
+nav button{flex:none;padding:9px 12px}main{padding:18px 12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#view section{padding:14px}input[type=file]{width:100%}label{min-width:0}}
+.brand{margin:0 0 18px;background:#fff;border:0;border-radius:6px;padding:13px 10px 2px}
+.brand::before{display:none}.brand img{display:block;width:100%;height:auto}
+@media(max-width:780px){.brand{width:145px;margin-bottom:10px;padding:7px 8px 0}}
+.evolutionChart{min-width:0}.evolutionChart .plot{height:clamp(320px,34vw,425px);position:relative}
+.evolutionChart h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.evolutionChart button{background:white;border-color:#c7d2d9;color:#324958;font-weight:600}
+.hourFilter{width:max-content;max-width:100%;margin:0 0 12px auto}
+button[data-matrix-png]{margin-top:12px}
+.tablePngButton{margin-top:10px;background:#fff;border-color:#c7d2d9;color:#324958;font-weight:600}
+.chartTools{display:flex;align-items:end;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.chartTools>label{display:flex;align-items:center;gap:6px}
+.chartTools input{accent-color:var(--red)}
+.weeklyPair h3{margin:0;text-align:center;background:#b5121b;color:white;padding:9px}.weeklyPair .scroll{border-radius:0}.weeklyPair table{table-layout:fixed;min-width:560px}.weeklyPair th,.weeklyPair td{text-align:center;white-space:normal}.weeklyPair th{background:#c51b2d;color:white}.weeklyPair td:first-child{font-weight:700}.weeklyPair+p{margin-top:10px}
+.weeklyViewport{overflow-x:auto;margin-bottom:10px}
+</style>
+</head>
+<body>
+<aside><div class="brand"><img src="agunsa.png" alt="AGUNSA" width="800" height="204"></div><nav id="nav" aria-label="Módulos"></nav></aside>
+<main>
+  <header><div><p>Gestión operativa</p><h1 id="pageTitle">Viajes</h1></div><div id="source">Datos de demostración</div></header>
+  <details id="imports" class="tool"><summary>Importar Excel de UNIGIS</summary>
+    <div class="flex">
+      <label>Carga Distribución<input id="distributionFile" disabled type="file" accept=".xlsx,.xls,.xlsm" multiple></label>
+      <label>Carga Proyectos<input id="projectsFile" disabled type="file" accept=".xlsx,.xls,.xlsm" multiple></label>
+      <label>Carga Alarmas<input id="alarmFile" disabled type="file" accept=".xlsx,.xls,.xlsm" multiple></label>
+    </div>
+    <p>Selecciona varios Excel a la vez o cárgalos uno por uno. Los registros se acumulan por categoría.</p>
+    <div style="padding:0 16px 12px"><button id="clearLoaded" type="button" disabled style="background:#b81020;color:white;border-color:#b81020">Limpiar datos cargados</button></div>
+    <div id="importStatus" role="status"></div>
+  </details>
+  <details class="tool"><summary>Filtros del módulo</summary><section class="flex" id="filters" aria-label="Filtros">
+    <label>Desde<input id="from" type="date"></label>
+    <label>Hasta<input id="to" type="date"></label>
+    <label>Turno<select id="globalTurno"><option value="">Todos</option><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Noche">Noche</option></select></label>
+    <label>Fecha de viajes<select id="tripDate"><option value="date">Inicio planificado</option><option value="loadDate">Inicio de carga</option></select></label>
+    <button id="reset" type="button">Limpiar filtros</button>
+  </section>
+  </details>
+  <div class="flex duplicateAction">
+    <button type="button" class="primary" data-export="duplicate-alarms">Descargar alarmas duplicadas Excel</button>
+    <span id="duplicateExportStatus" role="status"></span>
+  </div>
+  <p id="conteos" role="status"></p>
+  <div id="view"></div>
+</main>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const text = value => String(value ?? "").trim();
+const norm = value => text(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const esc = value => String(value ?? "—").replace(/[&<>"']/g,c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const nf = new Intl.NumberFormat("es-CL",{maximumFractionDigits:1});
+const pf = new Intl.NumberFormat("es-CL",{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2});
+const n = value => value == null ? "—" : nf.format(value);
+const pct = (part,total) => total ? pf.format(part/total) : "—";
+const pad = value => String(value).padStart(2,"0");
+const day = (date,offset) => new Date(Date.parse(date+"T00:00:00Z")+offset*86400000).toISOString().slice(0,10);
+const dateLabel = value => value.split("-").reverse().join("-");
+const showDate = value => value ? value.replace("T"," ") : "";
+const code = value => text(value).match(/^(\d+)(?=\s*-|$)/)?.[1] || "";
+const unique = values => [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+const modules = ["Viajes","Alarmas","CAPSTONE","Cruce","Turnos","Usuarios CCO","Control de velocidad",
+  "Alarmas sobre 3 horas","Alarmas gestionadas","Masivas","Evolución de alarmas","Comparativas","Semana y mes","Informes","Informes PowerPoint","Accesos"];
+const segments = ["Distribución","Proyecto","Sin clasificar"];
+const tripPeriodLabels = {Diaria:"Día",Semanal:"Semana",Mensual:"Mes"};
+const urgencyTitle = "Servicios de urgencia";
+const urgencyTypes = new Map([
+  ["urgencia","URGENCIA"],
+  ["urgenciacorta","Urgencia Corta"],
+  ["urgencialarga","Urgencia Larga"]
+]);
+const shifts = ["Mañana","Tarde","Noche"];
+const states = ["Activo","Inactivo","Finalizado","Finalizado por Rendir Guía Física"];
+const classes = ["Aplica","No aplica","Sin clasificación"];
+const bands = ["Bajo 75 km/h","75 a 76 km/h","Sobre 76 hasta 90 km/h","Sobre 90 km/h"];
+const colors = ["#b5121b","#126382","#6550a3"];
+const hours = Array.from({length:24},(_,i)=>pad(i)+":00");
+const speedType = value => ["excesovelocidad","excesodevelocidad"].includes(norm(value));
+const band = r => r.speed<75?bands[0]:r.speed<=76?bands[1]:r.speed<=90?bands[2]:bands[3];
+
+function parseDate(value,date1904=false){
+  if(value instanceof Date)return Number.isFinite(+value)?value.toISOString().slice(0,19):"";
+  if(typeof value==="number"){
+    if(value<1)return "";
+    if(!window.XLSX){
+      const days=date1904?value:value-(value>=60?1:0);
+      const base=date1904?Date.UTC(1904,0,1):Date.UTC(1899,11,31);
+      const date=new Date(base+Math.round(days*86400)*1000);
+      return Number.isFinite(+date)?date.toISOString().slice(0,19):"";
+    }
+    const d=XLSX.SSF.parse_date_code(value,{date1904});
+    return d?parseDate(`${d.y}-${d.m}-${d.d} ${d.H}:${d.M}:${d.S}`):"";
+  }
+  const s=text(value);
+  const iso=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+  const local=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+  if(!iso&&!local)return "";
+  const [y,m,d]=iso?iso.slice(1,4):[local[3],local[2],local[1]];
+  const [h=0,mi=0,se=0]=(iso||local).slice(4);
+  const result=`${y}-${pad(m)}-${pad(d)}T${pad(h)}:${pad(mi)}:${pad(se)}`;
+  const parsed=new Date(result+"Z");
+  return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,19)===result?result:"";
+}
+function parseClock(value){
+  if(typeof value==="number"&&Number.isFinite(value)&&value>=0){
+    const seconds=Math.round((value%1)*86400)%86400;
+    return `${pad(Math.floor(seconds/3600))}:${pad(Math.floor(seconds%3600/60))}:${pad(seconds%60)}`;
+  }
+  if(value instanceof Date)return `${pad(value.getUTCHours())}:${pad(value.getUTCMinutes())}:${pad(value.getUTCSeconds())}`;
+  const match=text(value).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  if(!match)return "";
+  const h=Number(match[1]),m=Number(match[2]),s=Number(match[3]||0);
+  return h<24&&m<60&&s<60?`${pad(h)}:${pad(m)}:${pad(s)}`:"";
+}
+function normalizeShift(value){
+  const key=norm(value).replace(/^turno/,"");
+  return key==="manana"?"Mañana":key==="tarde"?"Tarde":key==="noche"?"Noche":"";
+}
+function classifySegment(value){
+  const key=norm(value);
+  if(["distribucion","distribuccion"].includes(key))return segments[0];
+  if(["proyecto","proyectos"].includes(key))return segments[1];
+  return segments[2];
+}
+function numeric(value){
+  const s=text(value).replace(",",".");
+  const number=Number(s);
+  return s&&Number.isFinite(number)&&number>=0?number:null;
+}
+function duration(minutes){
+  if(!Number.isFinite(minutes)||minutes<0)return "—";
+  const s=Math.round(minutes*60);
+  return `${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
+}
+function difference(alarm){
+  return hasManagementTime(alarm)?duration(alarm.minutes):"";
+}
+
+const demoDate=(i,h)=>`${day("2026-11-01",i%14)}T${pad(h)}:15:00`;
+const demoTrips=Array.from({length:24},(_,i)=>({
+  id:`DEMO-V${i+1}`,reference:`Referencia demo ${i+1}`,date:demoDate(i,8+i%10),
+  loadDate:demoDate(i,7+i%10),client:`Cliente demo ${1+i%3}`,
+  segment:segments[i%2],state:states[i%4],
+  service:["DIRECTO","URGENCIA","MONITOREO"][i%3],monitor:i%3===2?"Sí":"Sin dato"
+}));
+const demoAlarms=Array.from({length:84},(_,i)=>{
+  const trip=demoTrips[i%demoTrips.length],date=demoDate(i,i%24),minutes=i%4?i*19%245:null;
+  return {
+    id:`DEMO-A${i+1}`,tripId:i%7?trip.id:"",reference:trip.reference,date,minutes,
+    end:minutes==null?"":new Date(Date.parse(date+"Z")+minutes*60000).toISOString().slice(0,19),
+    type:["Exceso Velocidad","Pérdida de Señal","Conducción Continua"][i%3],
+    speed:i%3?null:[72,78,95,102,108,115][Math.floor(i/3)%6],
+    state:minutes==null?"No tratada":"Tratada",managementTimeValid:minutes>0,client:"",segment:segments[2],
+    operator:minutes==null?"":`Operador demo ${1+i%5}`,applies:i%2?"Aplica":"No aplica"
+  };
+});
+
+let data={Viajes:demoTrips,Alarmas:demoAlarms};
+const travelKinds=["ViajesDistribucion","ViajesProyectos"];
+const travelData={ViajesDistribucion:[],ViajesProyectos:[],ViajesLegacy:[]};
+const travelHistory={ViajesDistribucion:[],ViajesProyectos:[],ViajesLegacy:[]};
+const loaded=new Set(),pickers=new Map(),selectedManagementTypes=new Set();
+const CLEAN_HOURS_VERSION="event-close-v1";
+let page="Viajes",detailPage=0,charts=[],grain="Diaria",shiftFilter="",managementFrom="",managementTo="",massMinimum=2;
+let capstoneHideDuplicates=false;
+let rules={early:"Mañana",late:"Mañana"};
+try{
+  const saved=JSON.parse(localStorage.getItem("agunsa-indicadores-turnos"));
+  if(saved&&["Mañana","Noche"].includes(saved.early)&&["Mañana","Tarde"].includes(saved.late))rules=saved;
+}catch{}
+
+function elegirHoja(names,kind,single){
+  return names.find(s=>norm(s)===norm(kind))||
+    names.find(s=>new RegExp("^"+norm(kind)+"[0-9]+$").test(norm(s)))||
+    (single&&names.length===1?names[0]:"");
+}
+function readSheet(book,kind,single){
+  const name=elegirHoja(book.SheetNames,kind,single);
+  if(!name)throw new Error("No se encontró la hoja "+kind+".");
+  const sheet=book.Sheets[name];
+  const range=XLSX.utils.decode_range(sheet["!ref"]||"A1");
+  range.s={r:0,c:0};
+  const grid=XLSX.utils.sheet_to_json(sheet,{header:1,range,defval:"",blankrows:true});
+  const idAt=(row,column)=>column<0?"":text(sheet[XLSX.utils.encode_cell({r:row,c:column})]?.w??grid[row]?.[column]);
+  return readGrid(grid,name,kind,Boolean(book.Workbook?.WBProps?.date1904),idAt);
+}
+function readGrid(grid,name,kind,date1904,idAt=(row,col)=>text(grid[row]?.[col])){
+  const trips=kind==="Viajes";
+  const travelId=["ID de viaje","ID viaje","Viaje ID","Número de viaje","Nro viaje","N° viaje","Identificador de viaje"];
+  const alarmId=["ID de alarma","ID alarma","Alarma ID","ID de evento","ID evento","Identificador de alarma"];
+  const schema={
+    id:[...(trips?travelId:alarmId),"ID"],trip:[...travelId,"Viaje"],
+    date:trips?["Fecha inicio planificada","Fecha de inicio planificada","Inicio planificado","Fecha inicio","Fecha de viaje","Fecha"]:
+      ["Fecha de alarma","Fecha de evento","Fecha evento","Fecha y hora del evento","Fecha hora evento","Evento","Fecha hora","Fecha"],
+    time:["Hora","Hora de evento","Hora evento","Hora de alarma"],shift:["Turno","Turno de alarma"],
+    end:["Cerrado","Fecha de tratamiento","Fecha de cierre","Fecha cierre","Fecha y hora de cierre"],
+    state:["Estado de viaje","Estado del viaje","Estado del servicio","Estado","Estatus"],
+    load:["Fecha Inicio Carga","Inicio de carga","Fecha de carga"],
+    reference:["Código de referencia","Código de cliente","CODIGO"],client:["Cliente","Nombre cliente","Nombre del cliente"],
+    segment:trips?["Observaciones","Segmento","Operación"]:["Segmento","Operación","Operación2","Operación 2","peracion"],
+    service:["Varchar4","Tipo de servicio","Tipo servicio","Servicio","Línea","Linea"],
+    transport:["Transporte","Transportista","Empresa de transporte","Nombre del transporte","Nombre transportista","Transportes"],
+    plate:["Vehículo","Vehiculo","Dominio","Dominio vehículo","Dominio vehiculo","Patente","Patente vehículo","Patente vehiculo","Patente del vehículo","Patente del vehiculo","Placa patente","Matrícula","Matricula"],
+    monitor:["Monitoreado","Servicio monitoreado","En monitoreo"],
+    type:["Tipo de alarma","Tipo de evento","Tipo evento","Tipo"],
+    operator:["Operador CCO","Usuario CCO","Operador","Usuario","Tratada por","Tratada"],
+    speed:["Velocidad km/h","Velocidad","Valor"],applies:["Clasificación 3 horas","Aplica / No aplica","Aplica"]
+  };
+  const required=trips?["id","state","date"]:["date","end"];
+  for(const field of Object.keys(schema))schema[field]=schema[field].map(norm);
+  const headerRow=grid.findIndex(row=>{
+    if(!row||row.length<required.length)return false;
+    const names=new Set(row.map(norm));
+    return required.every(field=>schema[field].some(alias=>names.has(alias)));
+  });
+  if(headerRow<0)throw new Error("No se encontraron los encabezados de "+name+". Revisa "+
+    (trips?"ID de viaje, Estado y Fecha inicio planificada.":"Evento y Cerrado."));
+  const headers=grid[headerRow].map(norm);
+  const c={};
+  for(const [field,aliases] of Object.entries(schema)){
+    if(trips&&field==="trip"){c.trip=-1;continue;}
+    const key=aliases.find(alias=>headers.includes(alias));
+    if(!key){c[field]=-1;continue;}
+    if(key!=="id"&&headers.indexOf(key)!==headers.lastIndexOf(key))
+      throw new Error("Encabezado duplicado: "+grid[headerRow][headers.indexOf(key)]+". Distingue las columnas para continuar.");
+    c[field]=headers.indexOf(key);
+  }
+  const generic=[];
+  headers.forEach((h,i)=>{if(h==="id")generic.push(i);});
+  if(generic.length>1&&headers[c.id]==="id"){
+    const tripColumns=trips?[]:generic.filter(col=>grid.some((r,i)=>i>headerRow&&/^\s*[^|]+\s*\|/.test(text(r?.[col]))));
+    if(generic.length===2&&tripColumns.length===1&&c.trip<0){
+      c.trip=tripColumns[0];
+      c.id=generic.find(i=>i!==c.trip);
+    }else throw new Error("Hay varias columnas ID. Identifícalas como «ID de viaje» e «ID de alarma» para evitar un cruce incorrecto.");
+  }
+  const rows=[],skipped=[],seen=new Set();
+  for(let i=headerRow+1;i<grid.length;i++){
+    if(!grid[i])continue;
+    const v=key=>grid[i][c[key]],rawId=idAt(i,c.id);
+    if(!rawId&&!text(v("date")))continue;
+    const combined=trips?rawId.match(/^(\d+)\s+-\s+(.+)$/):null;
+    const id=combined?combined[1]:rawId,eventBase=parseDate(v("date"),date1904),eventClock=parseClock(v("time"));
+    const date=eventBase&&eventClock&&eventBase.slice(11,19)==="00:00:00"?
+      eventBase.slice(0,10)+"T"+eventClock:eventBase;
+    if(!date||(trips&&(!id||seen.has(id)||!text(v("state"))))){
+      skipped.push(i+1);
+      continue;
+    }
+    const client=text(v("client")),reference=text(v("reference"));
+    const base={id,date,client:client.startsWith("#")?"":client,plate:text(v("plate")),segment:classifySegment(v("segment")),sourceShift:normalizeShift(v("shift"))};
+    if(trips){
+      seen.add(id);
+      const state=states.find(s=>norm(s)===norm(v("state")))||text(v("state"));
+      const flag=norm(v("monitor"));
+      const monitor=["si","true","1","monitoreado"].includes(flag)||norm(state)==="monitoreado"?"Sí":
+        ["no","false","0","nomonitoreado"].includes(flag)?"No":"Sin dato";
+      rows.push({...base,state,monitor,reference:reference||text(combined?.[2]),
+        service:text(v("service")),transport:text(v("transport")),loadDate:parseDate(v("load"),date1904)});
+      continue;
+    }
+
+    const [tripId,...ref]=idAt(i,c.trip).split("|");
+    const end=parseDate(v("end"),date1904),closure=text(v("end"));
+    const hasValidPair=Boolean(end&&end>=date),calculated=hasValidPair?(Date.parse(end+"Z")-Date.parse(date+"Z"))/60000:null;
+    const minutes=hasValidPair?calculated:null;
+    const alarmState=hasValidPair?"Tratada":!closure||closure==="-"?"No tratada":"Cierre inválido";
+    const type=text(v("type"))||"Sin tipo",flag=norm(v("applies"));
+    rows.push({...base,tripId:tripId.trim(),reference:reference||ref.join("|").trim(),end,minutes,
+      managementTimeValid:minutes!==null&&Number.isFinite(minutes)&&minutes>0,type,
+      state:alarmState,
+      operator:alarmState!=="Tratada"?"":text(v("operator")),
+      speed:headers[c.speed]==="valor"&&!speedType(type)?null:numeric(v("speed")),
+      applies:["aplica","si","1","true"].includes(flag)?"Aplica":
+        ["noaplica","no","0","false"].includes(flag)?"No aplica":"Sin clasificación"});
+  }
+  if(!rows.length)throw new Error("No se encontraron registros válidos en "+name+".");
+  return {rows,skipped};
+}
+// Cada tipo tiene su propia clave para conservar la otra carga, incluso entre pestañas.
+const acumulado={Viajes:[],Alarmas:[]};
+function combineTravel(source){return [...travelKinds.flatMap(kind=>source[kind]||[]),...(source.ViajesLegacy||[])];}
+function datosDelModulo(){return page==="Semana y mes"&&loaded.size?acumulado:data;}
+async function datosLocales(registro){
+  const db=await new Promise((resolve,reject)=>{
+    const request=indexedDB.open("agunsa-gestion-operativa",1);
+    let blocked=false;
+    request.onupgradeneeded=()=>request.result.createObjectStore("cargas",{keyPath:"kind"});
+    request.onsuccess=()=>blocked?request.result.close():resolve(request.result);
+    request.onerror=()=>reject(request.error);
+    request.onblocked=()=>{blocked=true;reject(new Error("Cierra las otras pestañas del panel y vuelve a intentarlo."));};
+  });
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction("cargas",registro?"readwrite":"readonly");
+      const store=tx.objectStore("cargas");
+      const request=registro?store.get(registro.kind):store.getAll();
+      let historial;
+      if(registro)request.onsuccess=()=>{
+        const old=request.result;
+        const nombres=[...new Set([...(old?.nombres||(old?.nombre?[old.nombre.split(" | ")].flat():[])),...(registro.nombres||[registro.nombre].filter(Boolean))])];
+        historial=acumularPeriodos(old?.historial||old?.rows||[],registro.rows);
+        store.put({...registro,nombres,nombre:nombres.join(" | "),historial});
+      };
+      tx.oncomplete=()=>resolve(registro?historial:request.result);
+      tx.onabort=()=>reject(tx.error||new Error("Guardado interrumpido."));
+    });
+  }finally{db.close();}
+}
+async function limpiarCargas(){
+  if(!confirm("¿Eliminar todas las cargas de Distribución, Proyectos y Alarmas de este navegador? Conserva los Excel originales. Se eliminará también el histórico acumulado de las cargas, no los informes guardados por separado."))return;
+  const controls=[...$("imports").querySelectorAll("input[type=file], #clearLoaded")];
+  controls.forEach(el=>el.disabled=true);
+  try{
+    const db=await new Promise((resolve,reject)=>{
+      const req=indexedDB.open("agunsa-gestion-operativa",1);
+      req.onupgradeneeded=()=>req.result.createObjectStore("cargas",{keyPath:"kind"});
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    try{await new Promise((resolve,reject)=>{
+      const tx=db.transaction("cargas","readwrite");
+      tx.objectStore("cargas").clear();
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error||new Error("Limpieza interrumpida"));
+    });}finally{db.close();}
+    for(const obj of [travelData,travelHistory,acumulado])for(const key of Object.keys(obj))obj[key]=[];
+    data={Viajes:[],Alarmas:[]};loaded.clear();selectedManagementTypes.clear();
+    localStorage.setItem("agunsa-cargas-limpiadas","1");
+    controls.forEach(el=>{if(el.type==="file")el.value="";});
+    refresh();$("reset").click();
+    $("importStatus").textContent="Datos eliminados. Puedes cargar nuevos archivos Excel.";
+  }catch(error){$("importStatus").textContent="No se pudo completar la limpieza: "+error.message;}
+  finally{controls.forEach(el=>el.disabled=false);}
+}
+async function restaurarCargas(){
+  const status=$("importStatus");
+  try{
+    const records=await datosLocales();
+    if(!records.length && localStorage.getItem("agunsa-cargas-limpiadas"))data={Viajes:[],Alarmas:[]};
+    if(records.length){
+      data={Viajes:[],Alarmas:[]};
+      let alarmReloadRequired=false;
+      for(const record of records){
+        const {kind,rows,historial}=record;
+        if(kind==="Alarmas"&&record.calculationVersion!==CLEAN_HOURS_VERSION)
+          alarmReloadRequired=true;
+        if(kind==="ViajesDistribucion"||kind==="ViajesProyectos"){
+          travelData[kind]=rows.map(row=>({...row,segment:kind==="ViajesProyectos"?segments[1]:segments[0]}));
+          travelHistory[kind]=(historial||rows).map(row=>({...row,segment:kind==="ViajesProyectos"?segments[1]:segments[0]}));
+          loaded.add(kind);
+        }else if(kind==="Viajes"){
+          const oldRows=rows||[];
+          const oldHistory=historial||rows||[];
+          for(const segment of segments.slice(0,2)){
+            const key=segment===segments[1]?"ViajesProyectos":"ViajesDistribucion";
+            const match=row=>classifySegment(row.segment)===segment;
+            travelData[key]=oldRows.filter(match);
+            travelHistory[key]=oldHistory.filter(match);
+            if(travelData[key].length)loaded.add(key);
+          }
+          travelData.ViajesLegacy=oldRows.filter(row=>classifySegment(row.segment)===segments[2]);
+          travelHistory.ViajesLegacy=oldHistory.filter(row=>classifySegment(row.segment)===segments[2]);
+          if(travelData.ViajesLegacy.length)loaded.add("ViajesLegacy");
+        }else if(kind==="Alarmas"){
+          acumulado.Alarmas=historial||rows;
+          data.Alarmas=rows;
+          loaded.add(kind);
+        }
+      }
+      data.Viajes=combineTravel(travelData);
+      acumulado.Viajes=combineTravel(travelHistory);
+      status.textContent="Archivos recuperados: "+records.map(r=>r.nombre+" ("+n(r.rows.length)+")").join(" · ")+(
+        alarmReloadRequired?" · Vuelve a cargar el Excel de alarmas para recalcular Cerrado − Evento.":"");
+    }
+  }catch{
+    status.textContent="No se pudo acceder al guardado de este navegador. Puedes cargar tus archivos para esta sesión.";
+  }finally{
+    $("distributionFile").disabled=false;
+    $("projectsFile").disabled=false;
+    $("alarmFile").disabled=false;
+    $("clearLoaded").disabled=false;
+  }
+}
+async function importExcel(input,kinds,storageKind=kinds[0]){
+  const files=[...input.files];
+  if(!files.length)return;
+  const inputs=[...$("imports").querySelectorAll("input[type=file], #clearLoaded")];
+  inputs.forEach(el=>el.disabled=true);
+  $("importStatus").textContent=`Leyendo ${files.length} archivo${files.length===1?"":"s"}…`;
+  try{
+    const kind=kinds[0],incoming=[],skipped=[];
+    for(const file of files){
+      const bytes=await file.arrayBuffer();
+      let result;
+      if(window.XLSX){
+        result=readSheet(XLSX.read(bytes),kind,true);
+      }else if(/\.xls[xm]$/i.test(file.name)){
+        const {sheetName,grid,date1904}=await leerExcelLocal(bytes,kind);
+        result=readGrid(grid,sheetName,kind,date1904);
+      }else{
+        throw new Error("Para cargar este libro sin conexión a la biblioteca de Excel, guárdalo como .xlsx.");
+      }
+      if(kind==="Viajes"){
+        const segment=storageKind==="ViajesProyectos"?segments[1]:segments[0];
+        result.rows=result.rows.map(row=>({...row,segment}));
+      }
+      incoming.push(...result.rows);
+      skipped.push(...result.skipped.map(row=>`${file.name}: ${row}`));
+    }
+    const current=kind==="Viajes"?travelData[storageKind]:loaded.has(storageKind)?data[kind]:[];
+    const mergedRows=acumularPeriodos(current,incoming);
+    if(!loaded.size)data={Viajes:[],Alarmas:[]};
+    let guardado=true;
+    try{
+      const historial=await datosLocales({kind:storageKind,nombre:files.map(file=>file.name).join(" | "),nombres:files.map(file=>file.name),rows:mergedRows,
+        ...(kind==="Alarmas"?{calculationVersion:CLEAN_HOURS_VERSION}:{})});
+      if(kind==="Viajes"){
+        travelHistory[storageKind]=historial;
+        acumulado.Viajes=combineTravel(travelHistory);
+      }else acumulado[kind]=historial;
+    }catch{
+      guardado=false;
+      if(kind==="Viajes"){
+        travelHistory[storageKind]=acumularPeriodos(travelHistory[storageKind],mergedRows);
+        acumulado.Viajes=combineTravel(travelHistory);
+      }else acumulado[kind]=acumularPeriodos(acumulado[kind],mergedRows);
+    }
+    if(kind==="Viajes"){
+      travelData[storageKind]=mergedRows;
+      data.Viajes=combineTravel(travelData);
+    }else data[kind]=mergedRows;
+    loaded.add(storageKind);
+    const types=new Set(data.Alarmas.map(r=>r.type));
+    for(const type of selectedManagementTypes)if(!types.has(type))selectedManagementTypes.delete(type);
+    refresh();
+    update();
+    const label=storageKind==="ViajesDistribucion"?"Carga Distribución":
+      storageKind==="ViajesProyectos"?"Carga Proyectos":"Carga Alarmas";
+    const nota=skipped.length?` · ${n(skipped.length)} omitidos. Filas: ${skipped.slice(0,5).join(", ")}`:"";
+    const storageWarning=" · No se pudo guardar en este navegador. Conserva los Excel para volver a cargarlos.";
+    $("importStatus").textContent=`${label}: ${files.length} archivo${files.length===1?"":"s"} leídos · ${n(mergedRows.length)} registros acumulados`+
+      nota+(guardado?" · Guardado en este navegador.":storageWarning);
+  }catch(error){
+    $("importStatus").textContent=error.message;
+  }finally{
+    input.value="";
+    inputs.forEach(el=>el.disabled=false);
+  }
+}
+
+function joined(source=data){
+  const trips=new Map(source.Viajes.map(t=>[t.id,t]));
+  return source.Alarmas.map(a=>{
+    const trip=trips.get(a.tripId),client=trip?.client||a.client;
+    return {...a,trip,client,plate:a.plate||trip?.plate||"",segment:trip?.segment||a.segment,
+      clientCode:code(client)||code(trip?.reference)||code(a.reference)};
+  });
+}
+function createPicker(title,onChange){
+  const menu=document.createElement("details");
+  const summary=document.createElement("summary"),box=document.createElement("div");
+  menu.className="picker";
+  box.className="choices";
+  menu.append(summary,box);
+  let selection=null,values=[];
+
+  function showSelection(){
+    summary.textContent=title+" · "+(selection===null?"Todos":
+      selection.size?`${selection.size} seleccionados`:"Ninguno");
+  }
+  function draw(){
+    box.replaceChildren();
+    for(const [label,all] of [["Seleccionar todos",true],["Quitar todos",false]]){
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=label;
+      button.onclick=()=>{
+        selection=all?null:new Set();
+        box.querySelectorAll("input").forEach(input=>input.checked=all);
+        showSelection();
+        onChange();
+      };
+      box.append(button);
+    }
+    for(const value of values){
+      const label=document.createElement("label"),input=document.createElement("input");
+      input.type="checkbox";
+      input.checked=selection===null||selection.has(value);
+      input.onchange=()=>{
+        if(selection===null)selection=new Set(values);
+        if(input.checked)selection.add(value);
+        else selection.delete(value);
+        if(values.every(v=>selection.has(v)))selection=null;
+        showSelection();
+        onChange();
+      };
+      label.append(input,document.createTextNode(value));
+      box.append(label);
+    }
+    if(!values.length)box.append("Sin opciones en los archivos cargados.");
+    showSelection();
+  }
+  function setSelection(next){
+    selection=next===null?null:new Set(values.filter(value=>next.has(value)));
+    if(next?.size&&!selection.size)selection=null;
+    draw();
+  }
+  return {
+    menu,title,
+    setValues(next){
+      values=unique(next);
+      setSelection(selection);
+    },
+    getSelection:()=>selection===null?null:new Set(selection),
+    setSelection,
+    accepts:value=>selection===null||selection.has(value),
+    clear(){setSelection(null);},
+    summary:()=>selection===null?"Todos":selection.size?[...selection].join(", "):"Ninguno"
+  };
+}
+const topOperatorPickers={
+  operator:createPicker("Operador",drawTopOperators),
+  type:createPicker("Tipo de alarma",drawTopOperators)
+};
+let topOperatorShift="";
+
+function refresh(){
+  const source=datosDelModulo(),trips=source.Viajes,alarms=joined(source),all=[...trips,...alarms];
+  const values={
+    client:all.map(r=>r.client),segment:segments,service:trips.map(r=>r.service),
+    state:[...states,...trips.map(r=>r.state)],monitor:["Sí","No","Sin dato"],
+    type:alarms.map(r=>r.type),alarmState:["Tratada","No tratada","Cierre inválido"]
+  };
+  for(const [key,picker] of pickers)picker.setValues(values[key]);
+  topOperatorPickers.operator.setValues(treated(alarms).filter(hasCcoOperator).map(r=>r.operator));
+  topOperatorPickers.type.setValues(values.type);
+  const loadedNames=[...loaded].map(kind=>({
+    ViajesDistribucion:"Carga Distribución",ViajesProyectos:"Carga Proyectos",ViajesLegacy:"Viajes anteriores",Alarmas:"Alarmas"
+  }[kind]||kind));
+  $("source").textContent=loaded.size?"Excel importado · "+loadedNames.join(" y "):(localStorage.getItem("agunsa-cargas-limpiadas")?"Sin archivos cargados":"Datos de demostración");
+}
+const accepts=(key,value)=>pickers.get(key).accepts(value);
+function inRange(value){
+  const from=$("from").value,to=$("to").value;
+  if(!from&&!to)return true;
+  const d=value?.slice(0,10);
+  return Boolean(d)&&(!from||d>=from)&&(!to||d<=to);
+}
+function tripFilters(r,withService=true){
+  return (!withService||accepts("service",r?.service))&&accepts("state",r?.state)&&accepts("monitor",r?.monitor);
+}
+function matchesTrip(r,withService=true){
+  return inRange(r[$("tripDate").value])&&accepts("client",r.client)&&
+    accepts("segment",r.segment)&&tripFilters(r,withService);
+}
+function urgentTrips(){
+  return data.Viajes.filter(r=>urgencyTypes.has(norm(r.service))&&matchesTrip(r,false));
+}
+function turnAt(t){
+  if(t>=480&&t<510)return rules.early;
+  if(t>=930&&t<990)return rules.late;
+  return t<480?"Noche":t<930?"Mañana":"Tarde";
+}
+function turn(r){
+  if(r.sourceShift)return r.sourceShift;
+  const [h,m]=r.date.slice(11,16).split(":").map(Number);
+  return turnAt(h*60+m);
+}
+function matchesAlarm(r,withDates=true,shift=shiftFilter){
+  return (!withDates||inRange(r.date))&&accepts("client",r.client)&&accepts("segment",r.segment)&&
+    tripFilters(r.trip)&&accepts("type",r.type)&&accepts("alarmState",r.state)&&(!shift||turn(r)===shift);
+}
+function visible(){
+  const source=datosDelModulo();
+  return {
+    trips:source.Viajes.filter(r=>matchesTrip(r)),
+    alarms:joined(source).filter(r=>matchesAlarm(r))
+  };
+}
+function update(){detailPage=0;render();}
+function sourceLoaded(kind){
+  return kind==="Viajes"?travelKinds.some(key=>loaded.has(key))||loaded.has("ViajesLegacy"):loaded.has(kind);
+}
+
+function group(rows,key){
+  const groups=new Map();
+  for(const row of rows){
+    const value=key(row);
+    if(!groups.has(value))groups.set(value,[]);
+    groups.get(value).push(row);
+  }
+  return [...groups];
+}
+const treated=rows=>rows.filter(r=>r.state==="Tratada");
+const hasManagementTime=r=>r.state==="Tratada"&&r.managementTimeValid===true&&Number.isFinite(r.minutes)&&r.minutes>0;
+const pending=rows=>rows.filter(r=>r.state==="No tratada");
+const invalid=rows=>rows.filter(r=>r.state==="Cierre inválido");
+const delayed=rows=>rows.filter(r=>hasManagementTime(r)&&r.minutes>=180);
+const byType=rows=>group(rows,r=>r.type).sort(([a],[b])=>a.localeCompare(b,"es"));
+function mean(rows){
+  const closed=rows.filter(hasManagementTime);
+  return closed.length?closed.reduce((sum,r)=>sum+r.minutes,0)/closed.length:null;
+}
+const missingClientKeys=new Set(["na","sincliente","nocliente","sinidentificar","clientenoidentificado","sinasignar","noasignado"]);
+function hasClientName(value){
+  const key=norm(value);
+  return Boolean(key)&&!missingClientKeys.has(key);
+}
+function cleanHoursSummary(rows){
+  const clean=rows.filter(r=>r.state==="Tratada"&&r.end&&Number.isFinite(r.minutes)&&r.minutes>=0&&hasClientName(r.client));
+  const average=records=>records.length?records.reduce((sum,r)=>sum+r.minutes,0)/records.length:null;
+  const excelClock=minutes=>{
+    if(!Number.isFinite(minutes)||minutes<0)return "—";
+    const seconds=Math.round(minutes*60);
+    return `${Math.floor(seconds/3600)%24}:${pad(Math.floor(seconds%3600/60))}:${pad(seconds%60)}`;
+  };
+  const rowsByType=byType(clean).map(([type,records])=>{
+    const avg=average(records);
+    return [type,records.length,excelClock(avg),duration(avg)];
+  });
+  const total=average(clean);
+  rowsByType.push(["Total general",clean.length,excelClock(total),duration(total)]);
+  return rowsByType;
+}
+function capstoneManagementRows(rows){
+  const clean=rows.filter(r=>hasManagementTime(r)&&hasClientName(r.client));
+  const avg=records=>records.length?records.reduce((sum,r)=>sum+r.minutes,0)/records.length:null;
+  const byAlarmType=byType(clean).map(([type,records])=>[type,records.length,duration(avg(records))]);
+  byAlarmType.push(["Promedio general",clean.length,duration(avg(clean))]);
+  return byAlarmType;
+}
+function capstoneDailyMatrix(rows){
+  const dateField=$("tripDate").value;
+  const dates=unique(rows.map(r=>r[dateField]?.slice(0,10))).sort();
+  const counts=new Map(dates.map(date=>[date,0]));
+  const details=group(rows,r=>r.client||"Sin cliente")
+    .sort(([a],[b])=>a.localeCompare(b,"es"))
+    .map(([client,records])=>{
+      const totals=Array(dates.length).fill(0);
+      for(const record of records){
+        const index=dates.indexOf(record[dateField]?.slice(0,10));
+        if(index<0)continue;
+        totals[index]++;
+        counts.set(dates[index],counts.get(dates[index])+1);
+      }
+      return [client,...totals,totals.reduce((sum,value)=>sum+value,0)];
+    });
+  const totals=dates.map(date=>counts.get(date)||0);
+  const grandTotal=totals.reduce((sum,value)=>sum+value,0);
+  if(details.length)details.push(["Total viajes",...totals,grandTotal]);
+  return {columns:["Cliente",...dates.map(dateLabel),"Total viajes"],rows:details};
+}
+function capstoneTransportTop(rows){
+  const linked=rows.filter(r=>(r.state==="Tratada"||r.state==="No tratada")&&r.trip&&text(r.trip.transport).trim());
+  return group(linked,r=>JSON.stringify([r.trip.transport.trim(),r.trip.service||"Sin línea / Varchar4",r.type||"Sin tipo"]))
+    .map(([key,records])=>{
+      const [transport,line,type]=JSON.parse(key);
+      return [transport,line,type,records.length,treated(records).length,pending(records).length];
+    }).sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0],"es"))
+    .slice(0,10).map((row,index)=>[index+1,...row]);
+}
+function duplicateAlarmFamily(record){
+  const vehicle=text(record.plate).split(/\s*[–—-]\s*/)[0].split(/\s+/)[0];
+  const plate=norm(vehicle),type=norm(record.type),isSpeed=speedType(record.type);
+  if(!plate||!type||!record.date||(isSpeed&&!Number.isFinite(record.speed)))return null;
+  return JSON.stringify([plate,type,isSpeed?record.speed:null]);
+}
+function duplicateAlarmGroups(rows){
+  const families=group(rows.filter(r=>duplicateAlarmFamily(r)),duplicateAlarmFamily),duplicates=[];
+  for(const [,records] of families){
+    const ordered=[...records].sort((a,b)=>a.date.localeCompare(b.date));
+    let cluster=[ordered[0]];
+    for(const record of ordered.slice(1)){
+      const elapsed=Date.parse(record.date)-Date.parse(cluster[0].date);
+      if(elapsed>=0&&elapsed<60000)cluster.push(record);
+      else{
+        if(cluster.length>1)duplicates.push(cluster);
+        cluster=[record];
+      }
+    }
+    if(cluster.length>1)duplicates.push(cluster);
+  }
+  return duplicates.sort((a,b)=>a[0].date.localeCompare(b[0].date));
+}
+function deduplicateAlarmRows(rows){
+  const repeated=new Set();
+  for(const groupRows of duplicateAlarmGroups(rows))for(const record of groupRows.slice(1))repeated.add(record);
+  return rows.filter(record=>!repeated.has(record));
+}
+function duplicateAlarmRows(rows){
+  const duplicateGroups=duplicateAlarmGroups(rows);
+  return duplicateGroups.flatMap((records,index)=>records.map(record=>[
+    `DUP-${pad(index+1)}`,records.length,record.plate,...alarmRow(record)
+  ]));
+}
+function rate(rows){
+  const t=treated(rows).length,p=pending(rows).length;
+  return t+p?t/(t+p):null;
+}
+
+const heads={
+  trips:["ID viaje","Referencia","Inicio planificado","Inicio de carga","Cliente","Segmento","Estado del servicio","Varchar4","Monitoreo"],
+  alarms:["ID alarma","ID viaje","Referencia","Evento","Cerrado","Código cliente","Cliente","Segmento","Tipo","Estado","Operador","Turno","DIFERENCIA TRATADO","km/h","Clasificación"],
+  cross:["ID alarma","ID viaje","Código cliente","Cliente","Segmento","Estado del servicio","Varchar4","Cruce"],
+  treatment:["Tipo de alarma","% no tratadas","Total no tratadas","% tratadas","Total tratadas","Total %","Total alarmas"],
+  management:["Tipo de alarma","Alarmas tratadas","Promedio de gestión"],
+  compare:["Turno","Alarmas","Tratadas","No tratadas","% tratadas","% no tratadas","Promedio de gestión","% tratado anterior","Variación (pp)"],
+  clients:["Código cliente","Cliente","Tipo","Segmento","Tratadas","No tratadas","Cierre inválido","% tratadas","Promedio de gestión"],
+  rank:["Operador","Tratadas","% del total tratado","Promedio de gestión"],
+  evolution:["Período","Tratadas","No tratadas","Total de alarmas","% gestionadas","% no tratadas","% del total de alarmas"],
+  hourly:["Hora",...shifts,"Total"]
+};
+const tripRow=r=>[r.id,r.reference,showDate(r.date),showDate(r.loadDate),r.client,r.segment,r.state,r.service,r.monitor];
+const alarmRow=r=>[r.id,r.tripId,r.reference,showDate(r.date),showDate(r.end),r.clientCode,r.client,r.segment,
+  r.type,r.state,r.operator,turn(r),difference(r),r.speed,r.applies];
+const crossRow=r=>[r.id,r.tripId,r.clientCode,r.client,r.segment,r.trip?.state,r.trip?.service,
+  r.trip?"Vinculada":r.tripId?"Viaje no encontrado":"Sin ID de viaje"];
+
+function tripMatrices(rows,urgency=false){
+  const dateField=$("tripDate").value;
+  const noDate="Sin fecha";
+  const periodKey=trip=>{
+    const date=trip[dateField]?.slice(0,10);
+    return date?periodStart(date):noDate;
+  };
+  const periodLabel=period=>{
+    if(period===noDate)return period;
+    if(grain==="Semanal")return `${dateLabel(period)} al ${dateLabel(day(period,6))}`;
+    return dateLabel(grain==="Mensual"?period.slice(0,7):period);
+  };
+  const periods=[...new Set(rows.map(periodKey))].sort();
+  const index=new Map(periods.map((period,i)=>[period,i]));
+  const sections=urgency?[urgencyTitle]:segments;
+  const groups=new Map(sections.map(section=>[section,new Map()]));
+  for(const trip of rows){
+    const clients=groups.get(urgency?urgencyTitle:trip.segment)||groups.get(segments[2]);
+    const clientCode=code(trip.reference);
+    const client=trip.client||(clientCode?"Cliente "+clientCode:"Sin cliente");
+    const labels=urgency?[client,urgencyTypes.get(norm(trip.service))]:[client];
+    const rowKey=JSON.stringify(labels);
+    if(!clients.has(rowKey))clients.set(rowKey,Array(periods.length).fill(0));
+    clients.get(rowKey)[index.get(periodKey(trip))]++;
+  }
+  const columns=["Cliente",...(urgency?["Tipo de urgencia"]:[]),...periods.map(periodLabel),"Total viajes"];
+  return [...groups].filter(([name,clients])=>name!==segments[2]||clients.size).map(([name,clients])=>{
+    const totals=Array(periods.length).fill(0);
+    const detail=[...clients].map(([key,counts])=>[JSON.parse(key),counts])
+      .sort(([a],[b])=>a[0].localeCompare(b[0],"es")||(a[1]||"").localeCompare(b[1]||"","es"))
+      .map(([labels,counts])=>{
+        const sum=counts.reduce((total,value,i)=>{
+          totals[i]+=value;
+          return total+value;
+        },0);
+        return [...labels,...counts,sum];
+      });
+    if(detail.length){
+      detail.push(["Total viajes",...(urgency?["Todos"]:[]),...totals,totals.reduce((a,b)=>a+b,0)]);
+    }
+    return [name,columns,detail];
+  });
+}
+function treatmentRows(rows){
+  const valid=rows.filter(r=>r.state==="Tratada"||r.state==="No tratada");
+  const row=(name,rs)=>{
+    const p=pending(rs).length,t=treated(rs).length;
+    return [name,pct(p,valid.length),p,pct(t,valid.length),t,pct(t+p,valid.length),t+p];
+  };
+  return [...byType(valid).map(([type,rs])=>row(type,rs)),row("Total general",valid)];
+}
+function managementRows(rows){
+  const closed=rows.filter(hasManagementTime);
+  const detail=byType(closed).map(([type,records])=>{
+    const seconds=Math.round(mean(records)*60);
+    return [type,records.length,duration(seconds/60)];
+  });
+  const average=closed.length?duration(mean(closed)):"—";
+  return [...detail,["Promedio ponderado",closed.length,average]];
+}
+function managementPeriodRows(rows){
+  if(managementFrom&&managementTo&&managementFrom>managementTo)return [];
+  return rows.filter(r=>{
+    const eventDay=r.date?.slice(0,10),closeDay=r.end?.slice(0,10);
+    return eventDay&&closeDay&&
+      hasManagementTime(r)&&
+      (!managementFrom||(eventDay>=managementFrom&&closeDay>=managementFrom))&&
+      (!managementTo||(eventDay<=managementTo&&closeDay<=managementTo));
+  });
+}
+function clientRows(rows){
+  return group(rows,r=>JSON.stringify([r.clientCode||r.client,r.type,r.segment])).map(([,rs])=>{
+    const r=rs[0],t=treated(rs).length,p=pending(rs).length;
+    return [r.clientCode,rs.find(a=>a.client)?.client||"Sin cliente",r.type,r.segment,t,p,
+      invalid(rs).length,pct(t,t+p),duration(mean(rs))];
+  });
+}
+function clientAlarmMatrix(rows){
+  const valid=rows.filter(r=>r.state==="Tratada"||r.state==="No tratada");
+  const clients=group(valid,r=>JSON.stringify([r.clientCode||r.client||"",r.client||"Sin cliente"]))
+    .map(([,records])=>{
+      const treatedCount=treated(records).length,noTreated=pending(records).length;
+      const client=records[0].client||"Sin cliente",clientCode=records[0].clientCode||"";
+      const label=clientCode&&!client.includes(clientCode)?`${clientCode}-${client}`:client;
+      return [label,noTreated,treatedCount,noTreated+treatedCount];
+    }).sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0],"es"));
+  const noTreated=clients.reduce((sum,row)=>sum+row[1],0);
+  const treatedCount=clients.reduce((sum,row)=>sum+row[2],0);
+  return [...clients,["Total general",noTreated,treatedCount,noTreated+treatedCount]];
+}
+function alarmTypeMatrix(rows){
+  const valid=rows.filter(r=>r.state==="Tratada"||r.state==="No tratada");
+  const details=byType(valid).map(([type,records])=>{
+    const noTreated=pending(records).length,treatedCount=treated(records).length;
+    return [type,noTreated,treatedCount,noTreated+treatedCount];
+  });
+  const noTreated=details.reduce((sum,row)=>sum+row[1],0);
+  const treatedCount=details.reduce((sum,row)=>sum+row[2],0);
+  return [...details,["Total general",noTreated,treatedCount,noTreated+treatedCount]];
+}
+function treatedTimeMatrix(rows){
+  const closed=treated(rows);
+  const details=byType(closed).map(([type,records])=>{
+    const applies=records.filter(r=>hasManagementTime(r)&&r.minutes<=180).length;
+    const notApplies=records.filter(r=>hasManagementTime(r)&&r.minutes>180).length;
+    return [type,applies,notApplies,applies+notApplies];
+  });
+  const applies=details.reduce((sum,row)=>sum+row[1],0);
+  const notApplies=details.reduce((sum,row)=>sum+row[2],0);
+  return [...details,["Total general",applies,notApplies,applies+notApplies]];
+}
+function managedAlarmRows(rows){
+  const closed=rows.filter(hasManagementTime);
+  const details=group(closed,r=>JSON.stringify([r.segment||"Sin clasificar",r.type||"Sin tipo"]))
+    .map(([,records])=>{
+      const r=records[0],within=records.filter(a=>hasManagementTime(a)&&a.minutes<180).length,over=records.filter(a=>hasManagementTime(a)&&a.minutes>=180).length;
+      return [r.segment===segments[1]?"Proyectos":r.segment||"Sin clasificar",r.type||"Sin tipo",records.length,within,over,pct(within,records.length)];
+    }).sort((a,b)=>a[0].localeCompare(b[0],"es")||a[1].localeCompare(b[1],"es"));
+  const within=closed.filter(r=>r.minutes<180).length,over=closed.length-within;
+  return [...details,["Total general","",closed.length,within,over,pct(within,closed.length)]];
+}
+function ranking(rows){
+  const closed=treated(rows);
+  return group(closed,r=>r.operator||"Sin asignar").map(([name,rs])=>
+    [name,rs.length,pct(rs.length,closed.length),duration(mean(rs))])
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"es"));
+}
+function hasCcoOperator(record){
+  return !["","SYSTEM","SIN ASIGNAR","-"].includes(text(record.operator).toUpperCase());
+}
+function massiveTreatmentData(rows,minimum=massMinimum){
+  const zeroRows=rows.filter(r=>r.state==="Tratada"&&r.minutes===0&&r.end&&hasCcoOperator(r));
+  const grouped=group(zeroRows,r=>JSON.stringify([r.operator,r.end.slice(0,16)]));
+  const batches=grouped.map(([,records])=>{
+    const operator=records[0].operator,minute=records[0].end.slice(0,16);
+    return {operator,minute,records};
+  }).filter(batch=>batch.records.length>=minimum)
+    .sort((a,b)=>b.minute.localeCompare(a.minute)||a.operator.localeCompare(b.operator,"es"));
+  const massRows=batches.flatMap(batch=>batch.records);
+  const top=group(massRows,r=>r.operator).map(([operator,records])=>{
+    const topType=byType(records).map(([type,items])=>[type,items.length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"es"))[0]?.[0]||"—";
+    return [operator,records.length,batches.filter(batch=>batch.operator===operator).length,topType];
+  }).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"es"));
+  const types=byType(massRows).map(([type,records])=>[
+    type,records.length,new Set(records.map(r=>r.operator)).size,
+    batches.filter(batch=>batch.records.some(r=>r.type===type)).length
+  ]);
+  const details=batches.map(batch=>[
+    batch.operator,batch.minute.replace("T"," "),batch.records.length,
+    unique(batch.records.map(r=>r.type)).join(", "),unique(batch.records.map(r=>r.segment)).join(", ")
+  ]);
+  return {zeroRows,batches,massRows,top,types,details};
+}
+function massivePanels(rows){
+  const result=massiveTreatmentData(rows);
+  const typeTable=[...result.types,["Total general",result.massRows.length,
+    new Set(result.massRows.map(r=>r.operator)).size,result.batches.length]];
+  return cards([
+    ["Tratadas con diferencia 0",result.zeroRows.length],
+    ["Alarmas en lotes masivos",result.massRows.length],
+    ["Lotes mismo minuto",result.batches.length],
+    ["Usuarios identificados",new Set(result.massRows.map(r=>r.operator)).size]
+  ])+
+  panel("Criterio de detección",`<div class="flex">
+      <label>Mínimo de alarmas en el mismo minuto<input id="massMinimum" type="number" min="2" step="1" value="${massMinimum}"></label>
+    </div><p>Busca alarmas tratadas con diferencia Cerrado − Evento = 0, agrupadas por usuario y minuto exacto de cierre. Filtra fechas, turno, cliente, tipo y operación con los filtros generales.</p>`)+
+  panel("Top de usuarios con tratadas masivas",table(
+    ["Usuario","Alarmas en lotes masivos","Lotes","Tipo más frecuente"],
+    result.top.slice(0,10).map((row,i)=>[i+1,...row]),"summary"))+
+  panel("Alarmas tratadas masivamente por tipo",table(
+    ["Tipo de alarma","Alarmas en lotes","Usuarios","Lotes"],typeTable,"summary"))+
+  panel("Detalle por usuario y minuto de cierre",table(
+    ["Usuario","Fecha y hora de cierre","Alarmas","Tipos de alarma","Operación"],result.details,"summary"))+
+  (result.batches.length?"":panel("Sin lotes detectados",`<p>No hay usuarios con ${massMinimum} o más alarmas cerradas en 0 minutos durante el mismo minuto de cierre, con los filtros actuales.</p>`));
+}
+function drawTopOperators(alarms=visible().alarms){
+  const eligible=alarms.filter(r=>hasCcoOperator(r)&&topOperatorPickers.operator.accepts(r.operator)&&
+    topOperatorPickers.type.accepts(r.type)&&(!topOperatorShift||turn(r)===topOperatorShift));
+  const rows=ranking(eligible).slice(0,5).map((row,i)=>[i+1,...row]);
+  $("topOperatorTable").innerHTML=table(
+    ["Puesto","Operador","Tratadas","% del total tratado por usuarios","Promedio de gestión"],rows);
+}
+function clearTopOperatorFilters(){
+  topOperatorShift="";
+  for(const picker of Object.values(topOperatorPickers))picker.clear();
+}
+function comparison(rows){
+  const eligible=joined().filter(r=>matchesAlarm(r,false));
+  const dates=eligible.map(r=>r.date.slice(0,10)).sort();
+  const start=$("from").value||dates[0],end=$("to").value||dates.at(-1);
+  const prior=start&&end&&start<=end?day(start,-(1+(Date.parse(end)-Date.parse(start))/86400000)):"";
+  const previous=prior?eligible.filter(r=>r.date.slice(0,10)>=prior&&r.date.slice(0,10)<start):[];
+  return shifts.filter(s=>!shiftFilter||s===shiftFilter).map(s=>{
+    const now=rows.filter(r=>turn(r)===s),old=previous.filter(r=>turn(r)===s);
+    const t=treated(now).length,p=pending(now).length,a=rate(now),b=rate(old);
+    return [s,now.length,t,p,pct(t,t+p),pct(p,t+p),duration(mean(now)),
+      b==null?"—":pf.format(b),a==null||b==null?"—":n((a-b)*100)];
+  });
+}
+function periodStart(date,grouping=grain){
+  if(grouping==="Mensual")return date.slice(0,7)+"-01";
+  if(grouping==="Semanal")return day(date,-((new Date(date+"T00:00:00Z").getUTCDay()+6)%7));
+  return date;
+}
+function nextPeriod(date,grouping=grain){
+  if(grouping!=="Mensual")return day(date,grouping==="Semanal"?7:1);
+  const d=new Date(date+"T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth()+1);
+  return d.toISOString().slice(0,10);
+}
+function evolutionRows(rows,grouping=grain){
+  const dates=rows.map(r=>r.date.slice(0,10)).sort(),counts=new Map();
+  for(const r of rows){
+    if(r.state!=="Tratada"&&r.state!=="No tratada")continue;
+    const key=periodStart(r.date.slice(0,10),grouping);
+    if(!counts.has(key))counts.set(key,[0,0,0]);
+    counts.get(key)[r.state==="Tratada"?0:1]++;
+  }
+  const start=$("from").value||dates[0],end=$("to").value||dates.at(-1);
+  if(!start||!end||start>end)return [];
+  const result=[];
+  const last=periodStart(end,grouping);
+  for(let d=periodStart(start,grouping);d<=last;d=nextPeriod(d,grouping)){
+    result.push([grouping==="Mensual"?d.slice(0,7):d,...(counts.get(d)||[0,0,0])]);
+    if(d===last)break;
+  }
+  return result;
+}
+function evolutionTable(rows){
+  if(!rows.length)return [];
+  const totals=[0,0,0];
+  for(const [,t,p,bad] of rows){totals[0]+=t;totals[1]+=p;totals[2]+=bad;}
+  const total=totals.reduce((a,b)=>a+b,0);
+  const row=(label,t,p,bad)=>[label,t,p,t+p+bad,pct(t,t+p),pct(p,t+p),pct(t+p+bad,total)];
+  return [...rows.map(([d,t,p,bad])=>row(dateLabel(d),t,p,bad)),row("Total general",...totals)];
+}
+function hourly(rows,state){
+  const counts=hours.map(()=>[0,0,0]);
+  for(const r of rows)if(r.state===state)counts[Number(r.date.slice(11,13))][shifts.indexOf(turn(r))]++;
+  return hours.map((h,i)=>[h,...counts[i],counts[i].reduce((a,b)=>a+b,0)]);
+}
+
+const panel=(title,body)=>`<section><h2>${esc(title)}</h2>${body}</section>`;
+const cards=items=>`<div class="metrics">${items.map(([label,value])=>
+  `<div class="card">${esc(label)}<b>${n(value)}</b></div>`).join("")}</div>`;
+const pngTablePages=new Set(["Alarmas","Turnos","Usuarios CCO","Alarmas sobre 3 horas","Alarmas gestionadas",
+  "Evolución de alarmas","Comparativas","Semana y mes"]);
+const table=(columns,rows,style="",allowPng=pngTablePages.has(page),title=page)=>rows.length?
+  `<div class="scroll ${style}"><table><thead><tr>${columns.map(c=>`<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v===""?"—":v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${allowPng?`<button type="button" class="tablePngButton" data-table-png data-table-title="${esc(title)}">Descargar PNG</button>`:""}`:
+  "<p>Sin registros para los filtros seleccionados.</p>";
+const option=(value,label,current)=>`<option value="${esc(value)}"${value===current?" selected":""}>${esc(label)}</option>`;
+const shiftPicker=()=>`<label>Turno<select id="shiftPicker">${option("","Todos",shiftFilter)}
+  ${shifts.map(s=>option(s,s,shiftFilter)).join("")}</select></label>`;
+function detail(title,columns,rows){
+  const size=100,pages=Math.max(1,Math.ceil(rows.length/size));
+  detailPage=Math.max(0,Math.min(detailPage,pages-1));
+  const start=detailPage*size;
+  const buttons=pages>1?`<div class="flex">
+    <button data-step="-1" ${detailPage===0?"disabled":""}>Anterior</button>
+    <span>Página ${detailPage+1} de ${pages}</span>
+    <button data-step="1" ${detailPage===pages-1?"disabled":""}>Siguiente</button></div>`:"";
+  const allowPng=page==="Alarmas sobre 3 horas";
+  return panel(title,`<p>${n(rows.length)} registros</p>`+table(columns,rows.slice(start,start+size),"",allowPng,title)+buttons);
+}
+function treatmentPanel(rows){
+  return panel("Tratadas y no tratadas por tipo",
+    `<p>Base: ${n(treated(rows).length+pending(rows).length)} alarmas. Cierres inválidos aparte y excluidos del total: ${n(invalid(rows).length)}.</p>`+
+    table(heads.treatment,treatmentRows(rows),"summary"));
+}
+function managementPanels(rows){
+  return panel("Período para tiempo de gestión",`<div class="flex">
+      <label>Desde<input id="managementFrom" type="date"></label>
+      <label>Hasta<input id="managementTo" type="date"></label>
+      <button id="managementClear" type="button">Limpiar período</button>
+    </div><p id="managementPeriodNote">Solo entran alarmas tratadas cuyo Evento y Cerrado estén dentro del período.</p>`)+
+    panel("Tiempo de gestión · Tipos seleccionados",`
+    <details id="managementMenu"><summary id="managementTitle"></summary><div id="managementChoices"></div></details>
+    <p>El promedio usa Cerrado − Evento y solo incluye cierres válidos con tiempo positivo; considera los tipos seleccionados.</p>
+    <div id="managementTable"></div>`)+
+    panel("Tiempo de gestión · Resumen general",`<p>Cuenta y promedia solo alarmas tratadas con diferencia positiva entre Cerrado y Evento dentro del período.</p>
+      <div id="managementGeneralTable"></div>`);
+}
+function drawManagementTypes(rows){
+  const box=$("managementChoices"),inputs=[];
+  const fromInput=$("managementFrom"),toInput=$("managementTo");
+  fromInput.value=managementFrom;
+  toInput.value=managementTo;
+  function updatePeriod(){
+    managementFrom=fromInput.value;
+    managementTo=toInput.value;
+    refreshSelection();
+  }
+  fromInput.onchange=updatePeriod;
+  toInput.onchange=updatePeriod;
+  const clear=document.createElement("button");
+  clear.type="button";
+  clear.textContent="Quitar selección";
+  box.append(clear);
+  function refreshSelection(){
+    const count=selectedManagementTypes.size;
+    const periodRows=managementPeriodRows(rows);
+    $("managementTitle").textContent=`Seleccionar tipos de alarma · ${n(count)} ${count===1?"seleccionado":"seleccionados"}`;
+    for(const input of inputs)input.checked=selectedManagementTypes.has(input.value);
+    $("managementTable").innerHTML=count?
+      table(heads.management,managementRows(periodRows.filter(r=>selectedManagementTypes.has(r.type))),"summary"):
+      "<p>Marca los tipos de alarma para ver su promedio.</p>";
+    $("managementGeneralTable").innerHTML=table(heads.management,managementRows(periodRows),"summary");
+    $("managementPeriodNote").textContent=managementFrom&&managementTo&&managementFrom>managementTo?
+      "La fecha Desde debe ser anterior o igual a Hasta.":
+      "Solo entran alarmas tratadas cuyo Evento y Cerrado estén dentro del período elegido.";
+  }
+  $("managementClear").onclick=()=>{managementFrom="";managementTo="";fromInput.value="";toInput.value="";refreshSelection();};
+  clear.onclick=()=>{selectedManagementTypes.clear();refreshSelection();};
+  for(const type of unique([...rows.map(r=>r.type),...selectedManagementTypes])){
+    const label=document.createElement("label"),input=document.createElement("input");
+    input.type="checkbox";
+    input.value=type;
+    input.onchange=()=>{
+      if(input.checked)selectedManagementTypes.add(type);
+      else selectedManagementTypes.delete(type);
+      refreshSelection();
+    };
+    inputs.push(input);
+    label.append(input,document.createTextNode(type));
+    box.append(label);
+  }
+  refreshSelection();
+}
+
+const chartDecor={
+  id:"agunsa",
+  beforeDraw(chart){
+    const {ctx,width,height}=chart;
+    ctx.save();
+    ctx.globalCompositeOperation="destination-over";
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,0,width,height);
+    ctx.restore();
+  },
+  afterDatasetsDraw(chart){
+    const valueCharts={"tratamiento-periodo":"period","alarmas-diarias":"daily","tratamiento-hora":"hourly",
+      "capstone-daily":"daily","capstone-hourly":"hourly"};
+    const valueKey=valueCharts[chart.canvas.id];
+    if(valueKey){if(chartValues[valueKey])etiquetarSeries(chart,n);return;}
+    if(chart.canvas.id==="tendencia-semanal"){etiquetarTendencia(chart);return;}
+    if(chart.canvas.closest(".evolutionChart")||chart.data.datasets.length!==1)return;
+    const {ctx}=chart,values=chart.data.datasets[0].data;
+    const step=Math.max(1,Math.ceil(values.length/35));
+    ctx.save();
+    ctx.fillStyle="#242938";ctx.font="bold 12px system-ui";
+    ctx.textAlign="center";ctx.textBaseline="bottom";
+    chart.getDatasetMeta(0).data.forEach((point,i)=>{
+      if(values[i]!=null&&!point.skip&&(i%step===0||i===values.length-1)){
+        ctx.fillText(n(values[i]),point.x,point.y-6);
+      }
+    });
+    ctx.restore();
+  }
+};
+function plot(id,title,executive=false,controls=""){
+  if(!window.Chart)return panel(title,"<p>Revisa internet y recarga para habilitar los gráficos.</p>");
+  return `<section class="chartPanel ${executive?"evolutionChart":""}"><h2>${esc(title)}</h2>${controls}
+    <div class="plot"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div>
+    <button class="primary" type="button" data-png="${id}">Descargar PNG</button></section>`;
+}
+function drawChart(id,title,labels,datasets,type="line",subtitle=$("source").textContent,customOptions){
+  const canvas=$(id);
+  if(!canvas)return;
+  if(!window.Chart){
+    canvas.closest("section")?.querySelector("[data-png]")?.setAttribute("disabled","");
+    canvas.parentElement.style.height="auto";
+    canvas.parentElement.textContent="Gráfico no disponible. Revisa la conexión y vuelve a abrir el panel.";
+    return;
+  }
+  const chart=new Chart(canvas,{
+    type,plugins:[chartDecor],data:{labels,datasets},
+    options:customOptions||{
+      animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+      layout:{padding:{left:8,right:10,top:4}},
+      plugins:{
+        legend:{display:datasets.length>1,position:"bottom",labels:{font:{size:14}}},
+        title:{display:true,text:title,font:{size:22,weight:"bold"}},
+        subtitle:{display:true,text:subtitle,font:{size:14}}
+      },
+      scales:{x:{ticks:{maxTicksLimit:25,maxRotation:55,font:{size:12}}},
+        y:{beginAtZero:true,grace:"15%",ticks:{precision:0,font:{size:12}}}}
+    }
+  });
+  charts.push({id,title,chart});
+}
+function series(label,values,color){
+  return {label,data:values,borderColor:color,backgroundColor:color,borderWidth:2,
+    pointRadius:values.length>45?2:4,pointHoverRadius:6,tension:0,spanGaps:false};
+}
+function singleChart(id,title,labels,values,type="line"){
+  drawChart(id,title,labels,[series(title,values,type==="bar"?colors[0]:colors[1])],type);
+}
+function evolutionOptions(title,summary,ceiling){
+  const small=window.matchMedia("(max-width:600px)").matches;
+  return {
+    locale:"es-CL",animation:false,maintainAspectRatio:false,
+    devicePixelRatio:Math.max(2,window.devicePixelRatio||1),
+    interaction:{mode:"index",intersect:false},layout:{padding:{right:8}},
+    plugins:{
+      title:{display:true,text:title,align:"start",color:"#203543",font:{size:small?17:23,weight:700},padding:{top:4,bottom:5}},
+      subtitle:{display:true,text:summary,align:"start",color:"#4d606b",font:{size:small?12:14},padding:{bottom:12}},
+      legend:{position:"top",align:"start",labels:{usePointStyle:true,boxWidth:12,boxHeight:9,padding:14,color:"#344853",font:{size:13}}},
+      tooltip:{backgroundColor:"#203543",padding:12,callbacks:{label:item=>item.dataset.label+" · "+n(item.parsed.y)}}
+    },
+    scales:{
+      x:{grid:{display:false},border:{color:"#cbd5db"},ticks:{color:"#4c606c",maxRotation:0,maxTicksLimit:small?5:12}},
+      y:{beginAtZero:true,suggestedMax:ceiling,grid:{color:"#e3e9ec"},border:{display:false},
+        ticks:{precision:0,maxTicksLimit:6,color:"#4c606c",callback:value=>n(value)}}
+    }
+  };
+}
+let hourlyShift="",dailyShift="";
+const chartValues={period:true,daily:true,hourly:true};
+function dailyComparison(records){
+  return evolutionRows(dailyShift?records.filter(r=>turn(r)===dailyShift):records,"Diaria");
+}
+function chartShiftPicker(id,label,selected){
+  return `<label class="hourFilter">${label}<select id="${id}">${option("","Todos",selected)}${shifts.map(s=>option(s,s,selected)).join("")}</select></label>`;
+}
+function chartValuesToggle(id,key){
+  return `<label><input type="checkbox" id="${id}" ${chartValues[key]?"checked":""}> Mostrar valores</label>`;
+}
+function hourComparison(alarms,shift){
+  const rows=hours.map(hour=>[hour,0,0]);
+  for(const alarm of alarms){
+    if(shift&&turn(alarm)!==shift)continue;
+    const row=rows[Number(alarm.date.slice(11,13))];
+    if(alarm.state==="Tratada")row[1]++;
+    if(alarm.state==="No tratada")row[2]++;
+  }
+  return rows.filter(([label])=>{
+    const minute=Number(label.slice(0,2))*60;
+    return !shift||turnAt(minute)===shift||turnAt(minute+59)===shift;
+  });
+}
+function treatmentChart(id,title,labels,rows,shiftLabel=""){
+  const sum=column=>rows.reduce((total,r)=>total+r[column],0);
+  const closed=sum(1),pending=sum(2);
+  const daily=id==="alarmas-diarias"||id==="capstone-daily";
+  const sets=[
+    {...series("Tratadas",rows.map(r=>r[1]),"#52616d"),borderWidth:3,pointStyle:"circle"},
+    {...series("No tratadas",rows.map(r=>r[2]),"#b5121b"),borderWidth:3,borderDash:[7,4],pointStyle:"rectRot"}
+  ];
+  let summary=n(closed)+" tratadas · "+n(pending)+" no tratadas";
+  let caption=shiftLabel?[shiftLabel,summary]:summary;
+  if(daily){
+  const total=closed+pending;
+    sets.unshift({type:"bar",label:"Total de alarmas válidas",data:rows.map(r=>r[1]+r[2]),order:2,
+      backgroundColor:"#cbd3db",borderColor:"#aeb9c3",borderWidth:1,borderRadius:3,maxBarThickness:68,pointStyle:"rect"});
+    caption=[shiftLabel+" · "+n(total)+" alarmas válidas en total",summary+" · "+pct(closed,total)+" de tratamiento"];
+  }
+  const options=evolutionOptions(title,caption);
+  if(daily||id==="tratamiento-hora"||id==="capstone-hourly"||labels.length>15){
+    const box=$(id)?.parentElement;
+    if(box&&labels.length){
+      const viewport=document.createElement("div");
+      viewport.className="weeklyViewport";box.before(viewport);viewport.append(box);
+      box.style.minWidth=(labels.length*(id.includes("hourly")||id==="tratamiento-hora"?58:62)+72)+"px";
+    }
+    options.scales.x.offset=true;
+    options.scales.y.grace="14%";
+  }
+  drawChart(id,title,labels,sets,"line",caption,options);
+}
+function matrixPanel(title,context,columns,rows,style="summary matrix"){
+  return panel(title,`<p class="matrix-context">${esc(context)}</p>`+table(columns,rows,style,false)+
+    `<button type="button" data-matrix-png aria-label="Descargar ${esc(title)} en PNG"
+      ${rows.length?"":"disabled"}>Descargar PNG</button>`);
+}
+function matrixCanvas(title,context,rows,emphasizeLast=true,highlightLastColumn=true){
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  const font="14px Arial, sans-serif",bold="bold "+font;
+  const pad=18,rowHeight=32;
+  ctx.font=bold;
+  const widths=rows[0].map(()=>0);
+  for(const row of rows)row.forEach((value,j)=>{
+    widths[j]=Math.max(widths[j],Math.ceil(ctx.measureText(value).width)+24);
+  });
+  ctx.font="bold 22px Arial, sans-serif";
+  const width=2*pad+Math.max(widths.reduce((a,b)=>a+b,0),Math.ceil(ctx.measureText(title).width),340);
+  ctx.font=font;
+  const lines=[""];
+  for(const word of context.split(/\s+/)){
+    const i=lines.length-1,next=(lines[i]+" "+word).trim();
+    if(lines[i]&&ctx.measureText(next).width>width-2*pad)lines.push(word);
+    else lines[i]=next;
+  }
+  const top=60+lines.length*19,height=top+rowHeight*rows.length+pad;
+  const scale=Math.min(2,16000/width,16000/height,Math.sqrt(24000000/(width*height)));
+  canvas.width=Math.ceil(width*scale);canvas.height=Math.ceil(height*scale);
+  ctx.scale(scale,scale);
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#203543";ctx.font="bold 22px Arial, sans-serif";ctx.fillText(title,pad,33);
+  ctx.font=font;ctx.fillStyle="#445c69";
+  lines.forEach((line,i)=>ctx.fillText(line,pad,56+19*i));
+  rows.forEach((row,i)=>{
+    const band=i===0||(emphasizeLast&&i===rows.length-1),y=top+i*rowHeight;
+    let x=pad;
+    row.forEach((value,j)=>{
+      const w=widths[j],total=j===widths.length-1;
+      ctx.fillStyle=band?"#b5121b":(highlightLastColumn&&total)?"#e6f2ef":i%2?"#fff":"#f5f8fa";
+      ctx.fillRect(x,y,w,rowHeight);
+      ctx.strokeStyle=band?"#fff":"#d9e2e7";ctx.strokeRect(x,y,w,rowHeight);
+      ctx.fillStyle=band?"#fff":"#203543";ctx.font=band||total||j===0?bold:font;
+      const left=j===0||(j===1&&rows[0][1]==="Tipo de urgencia");
+      ctx.textAlign=left?"left":"right";
+      ctx.fillText(value,left?x+10:x+w-10,y+21);
+      x+=w;
+    });
+  });
+  return canvas;
+}
+async function downloadMatrix(button){
+  const section=button.closest("section"),title=section.querySelector("h2").textContent;
+  const rows=Array.from(section.querySelector("table").rows,row=>Array.from(row.cells,cell=>cell.textContent));
+  const canvas=matrixCanvas(title,section.querySelector(".matrix-context").textContent,rows,
+    section.classList.contains("summary"),section.classList.contains("matrix"));
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("El navegador no pudo crear la imagen.");
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="agunsa-"+norm(title)+"-"+norm(grain)+".png";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function downloadTablePng(button){
+  const box=button.previousElementSibling;
+  const table=box?.querySelector("table");
+  if(!table)throw new Error("No se encontró la tabla para exportar.");
+  const title=button.dataset.tableTitle||page;
+  const rows=Array.from(table.rows,row=>Array.from(row.cells,cell=>cell.textContent.trim()));
+  const canvas=matrixCanvas(title,"Gestión Operativa AGUNSA · Filtros activos",rows,box.classList.contains("summary"));
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("El navegador no pudo crear la imagen.");
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="agunsa-"+norm(page)+"-"+norm(title)+".png";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+function downloadPanel(evolution=false){
+  const area=evolution?' data-area="evolution"':"";
+  return panel(evolution?"Descargar gráficos y tablas":"Descargar resultados filtrados",`
+    <div class="flex" id="downloadButtons">
+      <button class="primary" data-export="excel"${area}>${evolution?"Descargar tablas Excel":"Descargar Excel"}</button>
+      <button class="primary" data-export="pdf"${area}>${evolution?"Descargar gráficos y tablas PDF":"Descargar PDF"}</button>
+    </div><div id="exportStatus" role="status"></div>`);
+}
+function addPngButtons(){
+  const downloadButtons=$("downloadButtons");
+  if(!downloadButtons)return;
+  for(const {id,title} of charts){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="primary";
+    button.dataset.png=id;
+    button.textContent="PNG · "+title;
+    downloadButtons.append(button);
+  }
+}
+
+function render(){
+  const managementMenuOpen=$("managementMenu")?.open,detailsOpen=$("alarmDetails")?.open;
+  charts.forEach(c=>c.chart.destroy());
+  charts=[];
+  $("pageTitle").textContent=page;
+  $("nav").innerHTML=modules.map((name,i)=>
+    `<button data-page="${i}" ${page===name?'aria-current="page"':""}>${esc(name)}</button>`).join("");
+  const {trips,alarms}=visible();
+  $("conteos").textContent=loaded.size?[["Viajes",trips],["Alarmas",alarms]].map(([kind,rows])=>
+    sourceLoaded(kind)?kind+": "+n(rows.length)+" visibles de "+n(datosDelModulo()[kind].length)+" cargados":kind+": pendiente de carga"
+  ).join(" · "):"";
+  let body="",draw=()=>{};
+
+  switch(page){
+    case "Viajes":{
+      const groups=group(trips,r=>r.state),title="Viajes por estado del servicio";
+      body=cards([
+        ["Viajes",trips.length],["Activos",trips.filter(r=>norm(r.state)==="activo").length],
+        ["Inactivos",trips.filter(r=>norm(r.state)==="inactivo").length],
+        ["Finalizados",trips.filter(r=>["finalizado","finalizadoporrendirguiafisica"].includes(norm(r.state))).length],
+        ["Varchar4: MONITOREO",trips.filter(r=>norm(r.service)==="monitoreo").length],
+        ["Monitoreo confirmado",trips.filter(r=>r.monitor==="Sí").length]
+      ])+(groups.length?plot("viajes",title):"")+detail("Detalle de viajes",heads.trips,trips.map(tripRow));
+      draw=()=>singleChart("viajes",title,groups.map(r=>r[0]),groups.map(r=>r[1].length),"bar");
+      break;
+    }
+    case "Alarmas":{
+      const labels=["Tratadas","No tratadas","Cierre inválido"];
+      const counts=[treated(alarms).length,pending(alarms).length,invalid(alarms).length];
+      const title="Alarmas por estado de tratamiento";
+      const service=pickers.get("service").summary();
+      const dateTitle=esc($("tripDate").selectedOptions[0].textContent);
+      const urgencies=urgentTrips();
+      const [urgentTitle,urgentColumns,urgentRows]=tripMatrices(urgencies,true)[0];
+      const urgencyCounts=new Map(group(urgencies,r=>norm(r.service)).map(([key,rows])=>[key,rows.length]));
+      const urgencyContext=[...urgencyTypes].map(([key,label])=>label+" "+n(urgencyCounts.get(key)||0)).join(" · ");
+      body=cards([["Alarmas",alarms.length],...labels.map((label,i)=>[label,counts[i]])])+
+        segments.slice(0,2).map(segment=>matrixPanel("Total de alarmas por cliente · "+(segment===segments[1]?"Proyectos":segment),
+          "Alarmas segmentadas por cliente · Se respetan los filtros activos de fecha, cliente, segmento y turno",
+          ["Cliente","No tratada","Tratada","Total general"],clientAlarmMatrix(alarms.filter(r=>r.segment===segment)))).join("")+
+        segments.slice(0,2).map(segment=>matrixPanel("Alarmas por tipo · "+(segment===segments[1]?"Proyectos":segment),
+          "Cantidad de alarmas tratadas y no tratadas por tipo",
+          ["Tipo de alarma","No tratada","Tratada","Total general"],alarmTypeMatrix(alarms.filter(r=>r.segment===segment)))).join("")+
+        segments.slice(0,2).map(segment=>matrixPanel("Tratadas por tiempo de gestión · "+(segment===segments[1]?"Proyectos":segment),
+          "Tratadas en ≤3 horas = Aplica · Tratadas en >3 horas = No aplica",
+          ["Tipo de alarma","≤3 h · Aplica",">3 h · No aplica","Total tratadas"],treatedTimeMatrix(alarms.filter(r=>r.segment===segment)))).join("")+
+        panel("Viajes día/semana/mes",`<p>Fecha de viajes · ${dateTitle}</p>
+        <div class="flex">
+          <label>Agrupación<select id="grain">
+            ${Object.entries(tripPeriodLabels).map(([value,label])=>option(value,label,grain)).join("")}
+          </select></label>
+          <button type="button" class="primary" data-export="matrix"
+          ${trips.length||urgencies.length?"":"disabled"}>Descargar resumen de viajes Excel</button>
+        </div><div id="exportStatus" role="status"></div>`)+
+        tripMatrices(trips).map(([segment,columns,rows])=>matrixPanel(segment,"Varchar4 · "+service,columns,rows)).join("")+
+        matrixPanel(urgentTitle,urgencyContext,urgentColumns,urgentRows,"summary matrix urgency-matrix")+
+        `<details class="detail" id="alarmDetails" ${detailsOpen?"open":""}><summary>Ver gráficos y detalle de alarmas</summary>
+          ${panel("Promedio de horas limpias",`<p>Solo incluye cierres con diferencia numérica Cerrado − Evento y cliente identificado. Excluye filas sin cierre, con cierre inválido o sin cliente. El formato del Excel vuelve a 0 después de 24 horas; la última columna conserva las horas reales.</p>`+
+            table(["Tipo de alarma","Alarmas con diferencia","Promedio como Excel (h:mm:ss)","Duración real"],cleanHoursSummary(alarms),"summary"))}
+          ${treatmentPanel(alarms)}
+          ${alarms.length?plot("alarmas",title):""}
+          ${panel("Tratamiento por cliente, tipo y segmento",table(heads.clients,clientRows(alarms)))}
+          ${detail("Detalle de alarmas",heads.alarms,alarms.map(alarmRow))}
+        </details>`;
+      draw=()=>{
+        const details=$("alarmDetails");
+        function showChart(){
+          if(!details.open||!details.isConnected)return;
+          const existing=charts.find(c=>c.id==="alarmas");
+          if(existing)existing.chart.resize();
+          else singleChart("alarmas",title,labels,counts,"bar");
+        }
+        details.ontoggle=showChart;
+        showChart();
+      };
+      break;
+    }
+    case "CAPSTONE":{
+      const projectTrips=trips.filter(r=>r.segment===segments[1]);
+      const allProjectAlarms=alarms.filter(r=>r.segment===segments[1]);
+      const uniqueProjectAlarms=deduplicateAlarmRows(allProjectAlarms);
+      const repeatedCopies=allProjectAlarms.length-uniqueProjectAlarms.length;
+      const projectHasPlate=allProjectAlarms.some(r=>norm(r.plate));
+      const projectAlarms=capstoneHideDuplicates?uniqueProjectAlarms:allProjectAlarms;
+      const valid=projectAlarms.filter(r=>r.state==="Tratada"||r.state==="No tratada");
+      const cleanTime=projectAlarms.filter(r=>hasManagementTime(r)&&hasClientName(r.client));
+      const serviceMatrix=capstoneDailyMatrix(projectTrips);
+      const daily=evolutionRows(projectAlarms,"Diaria");
+      const hourly=hourComparison(projectAlarms,"");
+      const dailyTitle="Evolución diaria · alarmas tratadas y no tratadas";
+      const hourlyTitle="Evolución por hora · alarmas tratadas y no tratadas";
+      const operators=ranking(projectAlarms.filter(hasCcoOperator)).slice(0,5)
+        .map((row,index)=>[index+1,row[0],row[1],row[3]]);
+      const transportRows=capstoneTransportTop(projectAlarms);
+      body=panel("Análisis de alarmas · CAPSTONE",`<p>La pestaña usa la <strong>Carga Proyectos</strong> y las alarmas vinculadas a esos viajes. Respeta las fechas, turno y cliente seleccionados arriba; usa el filtro Cliente para aislar la operación Capstone cuando haya varios proyectos. “Línea” corresponde a Varchar4.</p>
+        <div class="flex"><button type="button" class="primary" data-capstone-duplicate-toggle aria-pressed="${capstoneHideDuplicates}">${capstoneHideDuplicates?"Mostrar alarmas duplicadas":"Ocultar alarmas duplicadas"}</button>
+        <span>${!projectHasPlate?"No se encontró la columna Vehículo en los datos; inclúyela en Carga Alarmas o Carga Proyectos para aplicar el filtro.":
+          capstoneHideDuplicates?`Filtro activo · se conservó una copia por evento (${n(repeatedCopies)} copias repetidas excluidas).`:
+          `Copias repetidas detectadas: ${n(repeatedCopies)}. Se compara Vehículo y tipo en menos de 1 minuto; Exceso Velocidad también requiere la misma velocidad.`}</span></div>`)+
+        cards([["Servicios del proyecto",projectTrips.length],["Alarmas válidas",valid.length],
+          ["Tratadas",treated(valid).length],["No tratadas",pending(valid).length]])+
+        matrixPanel("Proyecto",`Varchar4 · ${pickers.get("service").summary()} · Fecha: ${esc($("tripDate").selectedOptions[0].textContent)}`,
+          serviceMatrix.columns,serviceMatrix.rows,"summary matrix")+
+        matrixPanel("Tratadas y no tratadas por tipo de alarma",`Base: ${n(valid.length)} alarmas válidas. Cierres inválidos: ${n(invalid(projectAlarms).length)}; quedan fuera de los porcentajes.`,
+          heads.treatment,treatmentRows(projectAlarms),"summary matrix")+
+        matrixPanel("Tiempo de gestión por alarma",`Solo cierres tratados con diferencia positiva Cerrado − Evento y cliente identificado. Incluidas: ${n(cleanTime.length)} alarmas; las no cerradas, inválidas, sin tiempo o sin cliente no entran al promedio.`,
+          ["Tipo de alarma","Alarmas con tiempo","Promedio de gestión"],capstoneManagementRows(projectAlarms),"summary matrix")+
+        matrixPanel("Top 5 operadores con más alarmas tratadas",`Solo operadores CCO identificados · Base tratada: ${n(treated(projectAlarms.filter(hasCcoOperator)).length)} alarmas.`,
+          ["Puesto","Operador","Tratadas","Promedio de gestión"],operators,"operator-ranking")+
+        plot("capstone-daily",dailyTitle,true,`<div class="chartTools">${chartValuesToggle("dailyValues","daily")}</div>`)+
+        plot("capstone-hourly",hourlyTitle,true,`<div class="chartTools">${chartValuesToggle("hourlyValues","hourly")}</div>`)+
+        matrixPanel("Top 10 transportes por línea y tipo de alarma",transportRows.length?
+          `Ranking de combinaciones con más alarmas tratadas o no tratadas. Filas sin viaje vinculado o sin dato de transporte no se consideran.`:
+          `No hay transporte disponible en las alarmas visibles. La carga de Proyectos debe incluir el campo Transporte/Transportista y tener viajes vinculados por ID.`,
+          ["Puesto","Transporte","Línea / Varchar4","Tipo de alarma","Total alarmas","Tratadas","No tratadas"],transportRows,"summary matrix");
+      draw=()=>{
+        treatmentChart("capstone-daily",dailyTitle,daily.map(r=>dateLabel(r[0])),daily,"Todos los turnos");
+        treatmentChart("capstone-hourly",hourlyTitle,hourly.map(r=>r[0]),hourly,"Todos los turnos");
+      };
+      break;
+    }
+    case "Cruce":{
+      const linked=alarms.filter(r=>r.trip);
+      body=cards([["Vinculadas",linked.length],["Viajes con alarmas",new Set(linked.map(r=>r.tripId)).size],
+        ["Sin coincidencia",alarms.length-linked.length]])+
+        detail("Cruce por ID de viaje",heads.cross,alarms.map(crossRow))+
+        `<button type="button" class="primary" data-export="cross-alarms">Descargar cruce Excel</button>`;
+      break;
+    }
+    case "Turnos":
+      body=panel("Horarios",`<p>Mañana 08:00–16:30 · Tarde 15:30–00:00 · Noche 00:00–08:30</p>
+        <div class="flex">${shiftPicker()}</div>`)+
+        panel("Actividad por turno",table(heads.compare.slice(0,7),comparison(alarms).map(r=>r.slice(0,7))))+
+        treatmentPanel(alarms)+managementPanels(alarms);
+      draw=()=>{drawManagementTypes(alarms);if(managementMenuOpen)$("managementMenu").open=true;};
+      break;
+    case "Usuarios CCO":
+      body=panel("Participación sobre el total tratado",table(heads.rank,ranking(alarms)))+
+        panel("Top 5 operadores CCO",`<div class="flex" id="topOperatorFilters" role="group" aria-label="Filtros del Top 5">
+          <label>Turno<select id="topOperatorShift">${option("","Todos",topOperatorShift)}
+            ${shifts.map(shift=>option(shift,shift,topOperatorShift)).join("")}</select></label>
+          <button type="button" id="resetTopOperators">Limpiar filtros del Top 5</button>
+        </div><div id="topOperatorTable" aria-live="polite"></div>`);
+      draw=()=>{
+        const filters=$("topOperatorFilters"),reset=$("resetTopOperators"),shiftSelect=$("topOperatorShift");
+        for(const picker of Object.values(topOperatorPickers))filters.insertBefore(picker.menu,reset);
+        shiftSelect.onchange=()=>{topOperatorShift=shiftSelect.value;drawTopOperators(alarms);};
+        reset.onclick=()=>{clearTopOperatorFilters();shiftSelect.value="";drawTopOperators(alarms);};
+        drawTopOperators(alarms);
+      };
+      break;
+    case "Control de velocidad":{
+      const rows=alarms.filter(r=>r.speed!=null);
+      const excesses=rows.filter(r=>speedType(r.type));
+      const lower=excesses.filter(r=>r.speed<=75);
+      const upper=excesses.filter(r=>r.speed>=76&&r.speed<=150);
+      const columns=["Tipo","Tratada","% tratada","No tratada","% no tratada","Total alarmas","% total"];
+      const summaryRows=records=>{
+        const valid=records.filter(r=>r.state==="Tratada"||r.state==="No tratada");
+        const total=valid.length;
+        const detailRows=byType(valid).map(([type,typeRows])=>{
+          const t=treated(typeRows).length,p=pending(typeRows).length,count=t+p;
+          return [type,t,pct(t,count),p,pct(p,count),count,pct(count,total)];
+        });
+        const t=treated(valid).length,p=pending(valid).length;
+        detailRows.push(["Total general",t,pct(t,total),p,pct(p,total),total,pct(total,total)]);
+        return detailRows;
+      };
+      const rangePanels=[
+        ["Bajo 75 km/h · 0 a 75",lower],
+        ["Sobre 76 km/h · 76 a 150",upper]
+      ].map(([label,records])=>`<h3>${esc(label)}</h3>`+
+        table(columns,summaryRows(records),"summary matrix",true,label)+
+        `<p>Cierres inválidos excluidos del porcentaje: ${n(invalid(records).length)}.</p>`).join("");
+      const lowerValid=lower.filter(r=>r.state==="Tratada"||r.state==="No tratada").length;
+      const upperValid=upper.filter(r=>r.state==="Tratada"||r.state==="No tratada").length;
+      body=panel("Alarmas de velocidad por tramo",`<div class="flex">${shiftPicker()}</div>
+        <p>Los porcentajes de tratadas y no tratadas se calculan sobre el total válido de cada tramo. Cada cuadro cierra en 100%; los cierres inválidos se contabilizan aparte.</p>${rangePanels}`)+
+        cards([["Bajo 75 km/h",lowerValid],["Sobre 76 km/h",upperValid],
+          ["Cierres inválidos excluidos",invalid([...lower,...upper]).length]])+
+        `<button type="button" class="primary" data-export="speed-alarms">Descargar alarmas de velocidad Excel</button>`+
+        detail("Alarmas con velocidad",[...heads.alarms,"Tramo"],rows.map(r=>[...alarmRow(r),band(r)]));
+      break;
+    }
+    case "Alarmas sobre 3 horas":{
+      const late=delayed(alarms);
+      const treatedBeforeDeadline=records=>records.filter(r=>hasManagementTime(r)&&r.minutes<180).length;
+      const counts=records=>{
+        const closed=records.filter(hasManagementTime);
+        const comply=treatedBeforeDeadline(closed);
+        return [comply,closed.length-comply,closed.length];
+      };
+      const columns=["Tipo de alarma","Tratadas antes de 3 h","Tratadas desde 3 h","Total tratadas"];
+      const byShift=new Map(group(alarms,turn));
+      const selectedShifts=shiftFilter?[shiftFilter]:shifts;
+      const activeShifts=selectedShifts.filter(shift=>byShift.has(shift));
+      const reconcile=(label,records)=>{
+        const validClosed=records.filter(hasManagementTime);
+        const before=treatedBeforeDeadline(validClosed),after=validClosed.length-before;
+        const withoutDuration=treated(records).length-validClosed.length;
+        return [label,before,after,validClosed.length,withoutDuration,pending(records).length,invalid(records).length,records.length];
+      };
+      const reconciliation=selectedShifts.map(shift=>reconcile(shift,byShift.get(shift)??[]));
+      if(reconciliation.length>1)reconciliation.push(reconcile("Total general",alarms));
+      const summaries=activeShifts.map(shift=>{
+        const records=byShift.get(shift);
+        const summary=byType(records).map(([type,typeRows])=>[type,...counts(typeRows)]);
+        summary.push(["Total del turno",...counts(records)]);
+        return `<h3>${esc(shift)}</h3>${table(columns,summary,"summary matrix")}`;
+      });
+      const total=byShift.size>1?`<div style="margin-top:14px">${table(
+        ["Turnos","Antes de 3 h","Desde 3 h","Total tratadas"],[["Total general",...counts(alarms)]],"summary matrix")}</div>`:"";
+      body=panel("Cuadre de alarmas por turno",`<div class="flex">
+        ${shiftPicker()}
+        <button type="button" id="useTurnosFilters">Usar filtros de Turnos</button>
+        </div><div id="turnosFilterStatus" role="status"></div>`+
+        table(["Turno","Tratadas antes de 3 h","Tratadas desde 3 h","Total tratadas válidas","Sin duración",
+          "No tratadas","Cierre inválido","Total alarmas"],reconciliation,"summary"))+
+        panel("Cumplimiento de 3 horas por turno y tipo de alarma",`
+        <p>Solo considera alarmas tratadas con duración válida: antes de 180 minutos y desde 180 minutos. No tratadas, cierres inválidos y tratadas sin duración quedan fuera del cálculo y aparecen separados en el cuadre.</p>
+        <div style="max-width:760px">${summaries.join("")||table(columns,[])}${total}</div>`)+
+        cards([["Tratadas desde 180 min",late.length],["Sin cierre",pending(alarms).length],
+        ...classes.map(c=>[c,late.filter(r=>r.applies===c).length])])+
+        detail("Gestión de 180 minutos o más",heads.alarms,late.map(alarmRow));
+      body+=`<button type="button" class="primary" data-export="alarms-180">Descargar gestión de 180 minutos Excel</button>`;
+      break;
+    }
+    case "Alarmas gestionadas":{
+      const closed=alarms.filter(hasManagementTime);
+      const within=closed.filter(r=>r.minutes<180).length,over=closed.length-within;
+      const untreated=pending(alarms).length,invalidCount=invalid(alarms).length;
+      const durationMissing=alarms.filter(r=>r.state==="Tratada"&&!hasManagementTime(r)).length;
+      const segmentName=segment=>segment===segments[1]?"Proyectos":segment;
+      const segmentPanels=segments.slice(0,2).map(segment=>{
+        const label=segmentName(segment);
+        const rows=managedAlarmRows(closed.filter(r=>r.segment===segment))
+          .filter(row=>row[0]===label||row[0]==="Total general")
+          .map(row=>[row[1],row[2],row[3],row[4],row[5]]);
+        return panel("Alarmas gestionadas · "+label,
+          table(["Tipo de alarma","Total tratadas","Antes de 3 h","Desde 3 h","% antes de 3 h"],
+            rows,"summary matrix",true,"Alarmas gestionadas · "+label));
+      }).join("");
+      body=cards([["Total tratadas",closed.length],["Tratadas antes de 3 h",within],
+        ["Tratadas desde 3 h",over],["% antes de 3 h",pct(within,closed.length)]])+
+        panel("Criterio de gestión","<p>El cálculo parte del total tratado con duración válida. Menos de 180 minutos cuenta como antes de 3 horas; desde 180 minutos cuenta como sobre el plazo.</p>")+
+        segmentPanels+
+        panel("Excluidas del cálculo de 3 horas",table(["Estado","Alarmas fuera del cálculo"],
+          [["No tratadas",untreated],["Cierre inválido",invalidCount],["Tratadas sin duración válida",durationMissing]],
+          "summary matrix",true,"Excluidas del cálculo de 3 horas"));
+      break;
+    }
+    case "Masivas":
+      body=massivePanels(alarms);
+      break;
+    case "Evolución de alarmas":{
+      const rows=evolutionRows(alarms),labels=rows.map(r=>dateLabel(r[0]));
+      const period=grain==="Diaria"?"día":grain==="Semanal"?"semana":"mes";
+      const id="tratamiento-periodo";
+      const title=`Tratadas y no tratadas por ${period}`;
+      const dailyTitle="Alarmas totales, tratadas y no tratadas por día";
+      const records=alarms;
+      const dailyRecords=dailyShift?records.filter(r=>turn(r)===dailyShift):records;
+      const daily=dailyComparison(records);
+      const hourTitle="Tratadas y no tratadas por hora";
+      const hourData=hourComparison(records,hourlyShift);
+      const periodControls=`<div class="chartTools">${chartValuesToggle("periodValues","period")}</div>`;
+      const controls=`<div class="chartTools">${chartShiftPicker("hourlyShift","Turno del gráfico horario",hourlyShift)}${chartValuesToggle("hourlyValues","hourly")}</div>`;
+      const dailyControls=`<div class="chartTools">${chartShiftPicker("dailyShift","Turno del gráfico diario",dailyShift)}${chartValuesToggle("dailyValues","daily")}</div>`;
+      body=panel("Alarmas tratadas y no tratadas",`<div class="flex">
+        <label>Agrupación<select id="grain">${["Diaria","Semanal","Mensual"].map(v=>option(v,v,grain)).join("")}</select></label>
+        ${shiftPicker()}</div><p>Los conteos usan fecha y hora del evento; los cierres inválidos quedan separados y fuera de los totales del gráfico.</p>`)+
+        (rows.length?plot(id,title,true,periodControls):"")+
+        plot("tratamiento-hora",hourTitle,true,controls)+
+        plot("alarmas-diarias",dailyTitle,true,dailyControls)+
+        treatmentPanel(dailyRecords)+downloadPanel(true)+
+        panel("Conteos por período","<p>Los porcentajes de gestión se calculan sobre las alarmas tratadas y no tratadas.</p>"+
+          table(heads.evolution,evolutionTable(rows),"summary"));
+      draw=()=>{
+        treatmentChart(id,title,labels,rows);
+        treatmentChart("alarmas-diarias",dailyTitle,daily.map(r=>dateLabel(r[0])),daily,dailyShift||"Todos los turnos");
+        treatmentChart("tratamiento-hora",hourTitle,hourData.map(r=>r[0]),hourData,hourlyShift||"Todos los turnos");
+      };
+      break;
+    }
+    case "Semana y mes":
+      body=vistaPeriodos(alarms);
+      if(periodSettings.mode==="week")draw=dibujarTendenciaSemanal;
+      break;
+    case "Comparativas":
+      body=panel("Comparativa por turno",`<div class="flex">${shiftPicker()}</div>
+        <p>Variación frente al período anterior de igual duración.</p>`+table(heads.compare,comparison(alarms)));
+      break;
+    case "Accesos":{
+      const address=localStorage.getItem("agunsa-admin-url")||"";
+      body=panel("Administrar operadores",`<p>Conecta la implementación de Google para crear invitaciones individuales y revisar solicitudes.</p>
+        <label>Dirección de la aplicación de Google<input id="adminAddress" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(address)}"></label>
+        <button id="saveAdminAddress">Guardar conexión</button>
+        ${/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(address)?`<a href="${esc(address)}?admin=1" target="_blank" rel="noopener">Abrir solicitudes de acceso</a>`:""}
+        <p id="adminStatus" role="status"></p><a href="https://chatgpt.com/library?file_id=libfile_796db577d0b081918e1db442ec6fac57&amp;account_id=personal" target="_blank" rel="noopener">Descargar paquete de activación y guía</a>`);
+      break;
+    }
+    case "Informes PowerPoint":
+      body=panel("Informe del período",`<p>Descarga una presentación editable con el resumen de viajes, alarmas y gestión por turno según los filtros de este módulo.</p>
+        <button type="button" class="primary" data-export="pptx" ${loaded.size&&(trips.length||alarms.length)?"":"disabled"}>Descargar PowerPoint</button>
+        <p id="exportStatus" role="status">${loaded.size?"":"Carga tus archivos de viajes o alarmas para generar el informe."}</p>`)+
+        panel("Informe semanal UCM",`<p>13 al 19 de noviembre de 2026 · Presentación de 21 diapositivas</p>
+        <a href="https://chatgpt.com/library?file_id=libfile_cf22ae741d548191b8f7fd2ec60fb018&amp;account_id=personal" target="_blank" rel="noopener">Abrir presentación semanal</a>`);
+      break;
+    case "Informes":
+      body=downloadPanel();
+      break;
+  }
+  $("view").innerHTML=body;
+  draw();
+  addPngButtons();
+}
+
+function report(area){
+  const {trips,alarms}=visible();
+  if(area==="matrix")return [...tripMatrices(trips),...tripMatrices(urgentTrips(),true)];
+  const filters=["Filtros",["Campo","Valor"],[
+    ["Origen",$("source").textContent],["Desde",$("from").value||"Todos"],["Hasta",$("to").value||"Todos"],
+    ["Fecha de viajes",$("tripDate").selectedOptions[0].textContent],["Turno",shiftFilter||"Todos"],
+    ...Array.from(pickers.values(),p=>[p.title,p.summary()]),
+    ["Prioridad 08:00–08:30",rules.early],["Prioridad 15:30–16:30",rules.late],
+    ["Tipos elegidos para gestión",[...selectedManagementTypes].join(", ")||"Ninguno"],
+    ["Período de gestión desde",managementFrom||"Todos"],["Período de gestión hasta",managementTo||"Todos"],
+    ["Mínimo de alarmas para lote masivo",massMinimum],
+    ["Agrupación",grain],["Cierres inválidos",invalid(alarms).length]
+  ]];
+  if(page==="Masivas"){
+    const mass=massiveTreatmentData(alarms,massMinimum);
+    const types=[...mass.types,["Total general",mass.massRows.length,
+      new Set(mass.massRows.map(r=>r.operator)).size,mass.batches.length]];
+    return [filters,
+      ["Top de usuarios con tratadas masivas",["Puesto","Usuario","Alarmas en lotes","Lotes","Tipo más frecuente"],mass.top.slice(0,10).map((r,i)=>[i+1,...r])],
+      ["Alarmas tratadas masivamente por tipo",["Tipo de alarma","Alarmas en lotes","Usuarios","Lotes"],types],
+      ["Detalle de lotes masivos",["Usuario","Fecha/hora de cierre","Alarmas","Tipos de alarma","Operación"],mass.details]
+    ];
+  }
+  const evolution=[
+    ["Evolución",heads.evolution,evolutionTable(evolutionRows(alarms))],
+    ["Tratadas por hora",heads.hourly,hourly(alarms,"Tratada")],
+    ["No tratadas por hora",heads.hourly,hourly(alarms,"No tratada")]
+  ];
+  if(area==="evolution"){
+    const records=alarms;
+    filters[2].push(["Turno del gráfico horario",hourlyShift||"Todos"],["Turno del gráfico diario",dailyShift||"Todos"]);
+    return [filters,["Tratadas y no tratadas por tipo",heads.treatment,treatmentRows(alarms)],evolution[0],["Comparación por hora",["Hora","Tratadas","No tratadas"],
+      hourComparison(records,hourlyShift)],["Comparación diaria",["Día","Total de alarmas","Tratadas","No tratadas"],dailyComparison(records).map(([d,t,p,b])=>[dateLabel(d),t+p+b,t,p])],...evolution.slice(1)];
+  }
+  const late=delayed(alarms);
+  return [
+    filters,["Viajes",heads.trips,trips.map(tripRow)],["Alarmas",heads.alarms,alarms.map(alarmRow)],
+    ...(page==="Alarmas"?[["Promedio de horas limpias",["Tipo de alarma","Alarmas con diferencia","Promedio como Excel (h:mm:ss)","Duración real"],cleanHoursSummary(alarms)]]:[]),
+    ["Cruce",heads.cross,alarms.map(crossRow)],["Tratamiento por tipo",heads.treatment,treatmentRows(alarms)],
+    ["Gestión de tipos elegidos",heads.management,managementRows(managementPeriodRows(alarms).filter(r=>selectedManagementTypes.has(r.type)))],
+    ["Gestión general",heads.management,managementRows(managementPeriodRows(alarms))],
+    ...segments.slice(0,2).map(segment=>["Total de alarmas por cliente · "+(segment===segments[1]?"Proyectos":segment),
+      ["Cliente","No tratada","Tratada","Total general"],clientAlarmMatrix(alarms.filter(r=>r.segment===segment))]),
+    ...segments.slice(0,2).map(segment=>["Alarmas por tipo · "+(segment===segments[1]?"Proyectos":segment),
+      ["Tipo de alarma","No tratada","Tratada","Total general"],alarmTypeMatrix(alarms.filter(r=>r.segment===segment))]),
+    ...segments.slice(0,2).map(segment=>["Tratadas por tiempo de gestión · "+(segment===segments[1]?"Proyectos":segment),
+      ["Tipo de alarma","≤3 h · Aplica",">3 h · No aplica","Total tratadas"],treatedTimeMatrix(alarms.filter(r=>r.segment===segment))]),
+    ["Por cliente",heads.clients,clientRows(alarms)],
+    ["Usuarios CCO",heads.rank,ranking(alarms)],["Comparativas",heads.compare,comparison(alarms)],
+    ...evolution,
+    ["Velocidad",["Tramo","Alarmas"],bands.map(b=>[b,alarms.filter(r=>r.speed!=null&&band(r)===b).length])],
+    ["Umbral 3 horas",["Criterio","Alarmas"],[["Tratadas desde 180 min",late.length],["Sin cierre",pending(alarms).length],
+      ...classes.map(c=>[c,late.filter(r=>r.applies===c).length])]]
+  ];
+}
+function exportExcel(sections,filename){
+  if(!window.XLSX)throw new Error("No se cargó la biblioteca de Excel.");
+  const book=XLSX.utils.book_new();
+  for(const [title,columns,rows] of sections){
+    const sheet=XLSX.utils.aoa_to_sheet([columns,...rows]);
+    if(segments.includes(title)||title===urgencyTitle){
+      const leadingColumns=title===urgencyTitle?[{wch:55},{wch:20}]:[{wch:55}];
+      sheet["!cols"]=[...leadingColumns,...columns.slice(leadingColumns.length)
+        .map(label=>({wch:Math.max(15,label.length+2)}))];
+    }
+    for(const [column,label] of columns.entries()){
+      const time=["DIFERENCIA TRATADO","Promedio de gestión"].includes(label);
+      if(!time&&!label.includes("%"))continue;
+      for(let row=1;row<=rows.length;row++){
+        const cell=sheet[XLSX.utils.encode_cell({r:row,c:column})];
+        if(typeof cell?.v!=="string")continue;
+        const match=time&&cell.v.match(/^(\d+):(\d{2}):(\d{2})$/);
+        if(match){
+          cell.t="n";
+          cell.v=(Number(match[1])*3600+Number(match[2])*60+Number(match[3]))/86400;
+          cell.z="[h]:mm:ss";
+          delete cell.w;
+        }else if(!time&&/^[\d,.]+\s*%$/.test(cell.v)){
+          cell.t="n";
+          cell.v=Number(cell.v.replace(/\s*%$/,"").replace(",","."))/100;
+          cell.z="0.00%";
+          delete cell.w;
+        }
+      }
+    }
+    XLSX.utils.book_append_sheet(book,sheet,title);
+  }
+  XLSX.writeFile(book,filename+".xlsx");
+}
+function exportPdf(sections,filename,includeCharts){
+  if(!window.jspdf)throw new Error("No se cargó la biblioteca de PDF.");
+  const pdf=new jspdf.jsPDF({orientation:"landscape",format:"a4"});
+  let first=true;
+  function pageTitle(title){
+    if(!first)pdf.addPage();
+    first=false;
+    pdf.setTextColor(35);pdf.setFontSize(16);pdf.text(title,12,15);
+    pdf.setFontSize(9);pdf.text($("source").textContent,12,22);
+  }
+  if(includeCharts){
+    for(const {title,chart} of charts){
+      const ratio=chart.canvas.width/chart.canvas.height;
+      if(!Number.isFinite(ratio)||ratio<=0)continue;
+      pageTitle(title);
+      const width=Math.min(273,155*ratio);
+      pdf.addImage(chart.toBase64Image(),"PNG",12,30,width,width/ratio);
+    }
+  }
+  for(const [title,columns,rows] of sections){
+    const widths=title==="Filtros"?[66,207]:columns.map(()=>273/columns.length);
+    const x=widths.map((_,i)=>12+widths.slice(0,i).reduce((a,b)=>a+b,0));
+    const line=4;
+    let y;
+    function heading(){
+      pageTitle(title);
+      pdf.setFontSize(8);
+      const cells=columns.map((label,i)=>pdf.splitTextToSize(label,widths[i]-4));
+      const height=Math.max(...cells.map(c=>c.length))*line+3;
+      pdf.setFillColor(188,22,55);pdf.rect(12,27,273,height,"F");
+      pdf.setTextColor(255);
+      cells.forEach((cell,i)=>pdf.text(cell,x[i]+2,31,{lineHeightFactor:1.25}));
+      pdf.setTextColor(35);y=27+height+5;
+    }
+    heading();
+    if(!rows.length)pdf.text("Sin registros",14,y);
+    for(const row of rows){
+      const cells=row.map((v,i)=>pdf.splitTextToSize(String(v??"—"),widths[i]-4));
+      const lines=Math.max(1,...cells.map(c=>c.length));
+      for(let start=0;start<lines;){
+        if(y>193)heading();
+        const count=Math.min(lines-start,Math.floor((193-y)/line)+1);
+        cells.forEach((cell,i)=>{
+          const piece=cell.slice(start,start+count);
+          if(piece.length)pdf.text(piece,x[i]+2,y,{lineHeightFactor:1.25});
+        });
+        start+=count;y+=count*line;
+      }
+      y+=2;
+    }
+  }
+  pdf.save(filename+".pdf");
+}
+
+document.addEventListener("DOMContentLoaded",async()=>{
+  const pickerLabels=[["client","Cliente"],["segment","Segmento"],["service","Varchar4"],
+    ["state","Estado del servicio"],["monitor","Monitoreo"],["type","Tipo de alarma"],
+    ["alarmState","Estado de alarma"]];
+  const fields=[["from",""],["to",""],["tripDate","date"]];
+  const savedFilters=new Map();
+  let revision=0,lastTrips=data.Viajes,lastAlarms=data.Alarmas;
+
+  function createPickers(){
+    for(const [key,title] of pickerLabels){
+      const picker=createPicker(title,update);
+      $("filters").insertBefore(picker.menu,$("reset"));
+      pickers.set(key,picker);
+    }
+  }
+
+  function changeTab(next){
+    if(next===page)return;
+    const dataChanged=lastTrips!==data.Viajes||lastAlarms!==data.Alarmas;
+    if(dataChanged){
+      revision++;
+      lastTrips=data.Viajes;
+      lastAlarms=data.Alarmas;
+    }
+    if(page==="Turnos")savedFilters.set("Turnos",{
+      fields:fields.map(([id])=>$(id).value),
+      selections:new Map([...pickers].map(([key,picker])=>[key,picker.getSelection()])),
+      shiftFilter,grain
+    });
+    page=next;
+    if(dataChanged){
+      if(selectedManagementTypes.size){
+        const types=new Set(data.Alarmas.map(alarm=>alarm.type));
+        for(const type of selectedManagementTypes)if(!types.has(type))selectedManagementTypes.delete(type);
+      }
+      refresh();
+    }
+    $("filters").setAttribute("aria-label",`Filtros de ${page}`);
+    update();
+  }
+
+  await restaurarCargas();
+  createPickers();
+  $("filters").setAttribute("aria-label",`Filtros de ${page}`);
+
+  $("clearLoaded").onclick=limpiarCargas;
+  $("distributionFile").onchange=e=>importExcel(e.target,["Viajes"],"ViajesDistribucion");
+  $("projectsFile").onchange=e=>importExcel(e.target,["Viajes"],"ViajesProyectos");
+  $("alarmFile").onchange=e=>importExcel(e.target,["Alarmas"]);
+  for(const [id] of fields)$(id).onchange=update;
+  $("globalTurno").onchange=e=>{shiftFilter=e.target.value;update();};
+  $("reset").onclick=()=>{
+    for(const [id,initial] of fields)$(id).value=initial;
+    shiftFilter="";
+    managementFrom="";
+    managementTo="";
+    massMinimum=2;
+    $("globalTurno").value="";
+    if(page==="Evolución de alarmas"){hourlyShift="";dailyShift="";}
+    if(page==="Semana y mes")Object.assign(periodSettings,{mode:"week",mine:true,signal:true});
+    grain="Diaria";
+    selectedManagementTypes.clear();
+    for(const picker of pickers.values())picker.clear();
+    if(page==="Usuarios CCO")clearTopOperatorFilters();
+    update();
+  };
+  $("nav").onclick=e=>{
+    const button=e.target.closest("[data-page]");
+    if(!button)return;
+    changeTab(modules[Number(button.dataset.page)]);
+    $("nav").querySelector("[aria-current]")?.focus();
+  };
+  $("view").onchange=e=>{
+    const {id,value}=e.target;
+    if(id==="weekMetric")indicadorSemanal=value;
+    else if(id==="weekValues")mostrarValoresSemanales=e.target.checked;
+    else if(id==="weekChartShift")shiftFilter=value;
+    else if(id==="periodMode")periodSettings.mode=value;
+    else if(id==="omitMine")periodSettings.mine=e.target.checked;
+    else if(id==="omitSignal")periodSettings.signal=e.target.checked;
+    else if(id==="grain")grain=value;
+    else if(id==="shiftPicker")shiftFilter=value;
+    else if(id==="hourlyShift")hourlyShift=value;
+    else if(id==="dailyShift")dailyShift=value;
+    else if(id==="periodValues")chartValues.period=e.target.checked;
+    else if(id==="dailyValues")chartValues.daily=e.target.checked;
+    else if(id==="hourlyValues")chartValues.hourly=e.target.checked;
+    else if(id==="massMinimum")massMinimum=Math.max(2,Math.floor(Number(value)||2));
+    else return;
+    if(id==="weekChartShift"||id==="shiftPicker")$("globalTurno").value=shiftFilter;
+    update();
+    $(id)?.focus();
+  };
+  $("view").onclick=async e=>{
+    if(e.target.closest("[data-capstone-duplicate-toggle]")){
+      capstoneHideDuplicates=!capstoneHideDuplicates;
+      update();
+      return;
+    }
+    if(e.target.closest("#saveAdminAddress")){
+      const url=$("adminAddress").value.trim().replace(/\?admin=1$/,"");
+      if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)){$("adminStatus").textContent="Ingresa la URL de la implementación que termina en /exec.";return;}
+      localStorage.setItem("agunsa-admin-url",url);render();$("adminStatus").textContent="Dirección guardada.";return;
+    }
+    const saveWeek=e.target.closest("[data-save-week]");
+    if(saveWeek){await guardarSemana(saveWeek);return;}
+    if(e.target.closest("#useTurnosFilters")){
+      const saved=savedFilters.get("Turnos");
+      fields.forEach(([id,initial],i)=>{$(id).value=saved?.fields[i]??initial;});
+      shiftFilter=saved?.shiftFilter??"";
+      $("globalTurno").value=shiftFilter;
+      for(const [key,picker] of pickers){
+        picker.setSelection(saved?.selections.get(key)??null);
+      }
+      update();
+      $("useTurnosFilters").focus();
+      $("turnosFilterStatus").textContent="Filtros de Turnos aplicados.";
+      return;
+    }
+    const step=e.target.closest("[data-step]");
+    if(step){detailPage+=Number(step.dataset.step);render();return;}
+    const button=e.target.closest("[data-export],[data-png],[data-matrix-png],[data-table-png]");
+    if(!button)return;
+    const status=$("exportStatus");
+    const duplicateStatus=$("duplicateExportStatus");
+    if(status)status.textContent="";
+    if(duplicateStatus)duplicateStatus.textContent="";
+    try{
+      if(button.dataset.export==="pptx"){
+        button.disabled=true;
+        status.textContent="Generando presentación…";
+        try{await downloadPowerPoint();status.textContent="Presentación generada.";}
+        finally{button.disabled=false;}
+        return;
+      }
+      if(button.hasAttribute("data-matrix-png")){await downloadMatrix(button);return;}
+      if(button.hasAttribute("data-table-png")){await downloadTablePng(button);return;}
+      if(button.dataset.png){
+        const entry=charts.find(c=>c.id===button.dataset.png);
+        if(!entry)throw new Error("El gráfico no está disponible.");
+        const link=document.createElement("a");
+        link.href=entry.chart.toBase64Image();
+        link.download="agunsa-"+entry.id+".png";
+        link.click();
+        return;
+      }
+      const format=button.dataset.export;
+      if(["cross-alarms","speed-alarms","alarms-180","duplicate-alarms"].includes(format)){
+        const {alarms}=visible();
+        let title,columns,rows,filename;
+        if(format==="duplicate-alarms"){
+          title="Alarmas duplicadas";columns=["Grupo duplicado","Repeticiones","Vehículo",...heads.alarms];
+          rows=duplicateAlarmRows(alarms);filename="agunsa-alarmas-duplicadas";
+        }else if(format==="cross-alarms"){
+          title="Cruce por ID de viaje";columns=heads.cross;rows=alarms.map(crossRow);filename="agunsa-cruce";
+        }else if(format==="speed-alarms"){
+          const speedRows=alarms.filter(r=>r.speed!=null&&speedType(r.type));
+          title="Alarmas de velocidad";columns=[...heads.alarms,"Tramo"];
+          rows=speedRows.map(r=>[...alarmRow(r),band(r)]);filename="agunsa-alarmas-velocidad";
+        }else{
+          const late=delayed(alarms);
+          title="Gestión de 180 minutos";columns=heads.alarms;
+          rows=late.map(alarmRow);filename="agunsa-gestion-180-minutos";
+        }
+        exportExcel([[title,columns,rows]],filename);
+        if(format==="duplicate-alarms"&&duplicateStatus)duplicateStatus.textContent=`Descarga generada: ${n(rows.length)} filas duplicadas.`;
+        return;
+      }
+      const area=format==="matrix"?"matrix":button.dataset.area;
+      const filename=area==="matrix"?`agunsa-viajes-por-cliente-y-${norm(tripPeriodLabels[grain])}`:
+        area==="evolution"?"agunsa-evolucion-alarmas":"gestion-operativa-agunsa";
+      const sections=report(area);
+      if(format==="pdf")exportPdf(sections,filename,area==="evolution");
+      else exportExcel(sections,filename);
+    }catch(error){
+      const message="No se pudo generar la descarga. "+error.message;
+      if(button.dataset.export==="duplicate-alarms"&&duplicateStatus)duplicateStatus.textContent=message;
+      else if(status)status.textContent=message;
+      else alert(message);
+    }
+  };
+  document.addEventListener("click",e=>{
+    for(const menu of document.querySelectorAll(".picker[open]")){
+      if(!menu.contains(e.target))menu.open=false;
+    }
+  });
+  refresh();
+  render();
+});
+</script>
+</body>
+</html>
